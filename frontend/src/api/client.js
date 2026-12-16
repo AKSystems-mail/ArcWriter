@@ -59,7 +59,21 @@ export const apiClient = async (endpoint, options = {}) => {
             return Promise.reject(new Error("QUOTA_EXHAUSTED"));
         }
 
-        return response;
+        // Any error the UI ends up showing gets reported to the server log.
+        if (!response.ok) {
+            response.clone().text().then((text) => {
+                fetch('/api/client_error', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: `${options.method || 'GET'} ${cleanEndpoint} -> ${response.status}`,
+                        path: window.location.pathname,
+                        status: response.status,
+                        detail: text.slice(0, 500),
+                    }),
+                }).catch(() => {});
+            }).catch(() => {});
+        }
 
         return response;
     } catch (error) {

@@ -13,33 +13,33 @@ class TestAssetStudio(unittest.TestCase):
         # Mock the client
         self.studio.client = MagicMock()
 
-    def test_generate_teaser_returns_string_when_operation_is_object(self):
-        # Mock operation object with .name attribute
-        mock_operation = MagicMock()
-        mock_operation.name = "projects/test/locations/test/operations/123"
-        self.studio.client.models.generate_videos.return_value = mock_operation
-        
-        operation_id = self.studio.generate_teaser("test prompt")
-        
-        # This will fail if it returns the mock_operation object instead of a string
-        self.assertIsInstance(operation_id, str)
-        self.assertEqual(operation_id, "projects/test/locations/test/operations/123")
+    def test_generate_teaser_uses_omni_and_returns_url(self):
+        mock_interaction = MagicMock()
+        mock_interaction.id = "int_123"
+        mock_interaction.output_video.uri = "https://generativelanguage.googleapis.com/v1beta/files/abc"
+        self.studio.client.interactions.create.return_value = mock_interaction
+        self.studio.client.files.download.return_value = b"video-bytes"
 
-    def test_generate_teaser_returns_string_when_operation_is_string(self):
-        # Mock operation returning a string directly
-        self.studio.client.models.generate_videos.return_value = "projects/test/locations/test/operations/456"
-        
-        operation_id = self.studio.generate_teaser("test prompt")
-        
-        self.assertIsInstance(operation_id, str)
-        self.assertEqual(operation_id, "projects/test/locations/test/operations/456")
+        with patch.object(self.studio, "_upload_video_bytes", return_value="https://storage/teaser.mp4") as upload:
+            url = self.studio.generate_teaser("test prompt")
+
+        self.assertEqual(url, "https://storage/teaser.mp4")
+        kwargs = self.studio.client.interactions.create.call_args.kwargs
+        self.assertEqual(kwargs["model"], "gemini-omni-1.2-flash")
+        self.assertEqual(kwargs["response_format"]["type"], "video")
+        upload.assert_called_once()
+
+    def test_generate_teaser_returns_none_when_no_video(self):
+        mock_interaction = MagicMock()
+        mock_interaction.output_video = None
+        self.studio.client.interactions.create.return_value = mock_interaction
+
+        self.assertIsNone(self.studio.generate_teaser("test prompt"))
 
     def test_generate_teaser_returns_none_on_failure(self):
-        self.studio.client.models.generate_videos.side_effect = Exception("API Error")
-        
-        result = self.studio.generate_teaser("test prompt")
-        
-        self.assertIsNone(result)
+        self.studio.client.interactions.create.side_effect = Exception("API Error")
+
+        self.assertIsNone(self.studio.generate_teaser("test prompt"))
 
     def test_generate_poster_calls_gemini_flash_image_with_correct_config(self):
         mock_response = MagicMock()

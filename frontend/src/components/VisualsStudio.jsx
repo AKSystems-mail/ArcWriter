@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ImageIcon, User, RefreshCw, Sparkles, CheckCircle2, Layout, UserCircle, Zap, Shield, Share2 } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { storage, db, auth } from '../firebase';
@@ -19,6 +19,12 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
     const [isIdentityModalOpen, setIsIdentityModalOpen] = useState(false);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
     const [userProfile, setUserProfile] = useState(null);
+    const pendingChoice = useRef(null); // resolves when a variant is picked or the modal is cancelled
+
+    const closeSelection = (value) => {
+        setSelectionVariants(null);
+        if (pendingChoice.current) { pendingChoice.current(value); pendingChoice.current = null; }
+    };
 
     useEffect(() => {
         if (!auth.currentUser) return;
@@ -55,8 +61,9 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
         if (!checkCredits(cost)) return;
 
         const id = charName || type;
-        setRegenerating(id);
+        setError('');
         setMessage(`Art Dept: Rendering ${id}...`);
+        setRegenerating(id);
 
         try {
             const response = await apiClient('/api/assets/regenerate', {
@@ -70,25 +77,30 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
             });
 
             if (!response.ok) {
-                const err = await response.json();
-                throw new Error(err.detail || "Generation failed");
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.detail || `Generation failed (${response.status})`);
             }
 
             const data = await response.json();
-            
+
             if (type === 'poster') {
+                if (!data?.b64_data) throw new Error('No image returned');
                 await finalizeAsset('poster', null, data.b64_data);
-            } else {
-                // For characters, show selection modal first
-                setSelectionVariants({
-                    type: 'character',
-                    name: charName,
-                    variants: data.variants.map((b64) => `data:image/jpeg;base64,${b64}`)
-                });
+                return;
             }
 
+            if (!data?.variants?.length) throw new Error('No variants returned');
+            setMessage('');
+            setSelectionVariants({
+                type: 'character',
+                name: charName,
+                variants: data.variants.map((b64) => `data:image/jpeg;base64,${b64}`)
+            });
+            // Bulk flow awaits this: resolves when a variant is picked or Cancel is clicked.
+            return new Promise((resolve) => { pendingChoice.current = resolve; });
         } catch (error) {
             console.error("Visuals Studio Error:", error);
+            setMessage('');
             if (error.message === 'QUOTA_EXHAUSTED') {
                 setError("System Busy: High traffic in the Art Dept. Please try again in 60 seconds.");
             } else {
@@ -96,7 +108,6 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
             }
         } finally {
             setRegenerating(null);
-            setTimeout(() => setError(''), 8000);
         }
     };
 
@@ -133,13 +144,12 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
             }
 
             setMessage(`Studio Delivery: ${charName || type} updated!`);
-            setSelectionVariants(null);
+            closeSelection(true);
             setIsLocking(false);
             if (onRefresh) onRefresh();
             setTimeout(() => setMessage(''), 5000);
         } catch (err) {
             setError(`Upload failed: ${err.message}`);
-            setTimeout(() => setError(''), 5000);
             setIsLocking(false);
         } finally {
             setRegenerating(null);
@@ -156,95 +166,44 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
         }
 
         for (const char of charsToGenerate) {
-            await handleRegenerate('character', char.name);
+            // Stops the bulk run on cancel or error instead of charging for remaining characters.
+            if (!(await handleRegenerate('character', char.name))) break;
         }
     };
 
     const handleGenerateTeaser = async () => {
         if (!checkCredits(50)) return; // Teasers cost 50
-        
+
+        setError('');
         setRegenerating('teaser');
-        setMessage("Motion Dept: Initializing Render...");
+        setMessage("Motion Dept: Rendering Cinematic Teaser... (Est. 2-3 mins. Keep this tab open.)");
 
         try {
-            // 1. Start the render (Async)
+            // Synchronous render: backend generates, uploads to Storage, and saves teaser_url
             const response = await apiClient('/api/assets/generate_teaser', {
                 method: 'POST',
-                body: JSON.stringify({
-                    universe_id: universeId,
-                    project_id: projectId
-                })
+                body: JSON.stringify({ universe_id: universeId, project_id: projectId })
             });
 
             if (!response.ok) {
-                const err = await response.json();
+                const err = await response.json().catch(() => ({}));
                 throw new Error(err.detail || "Motion render failed");
             }
 
-            const { operation_id } = await response.json();
-            
-            // 2. Poll for completion
-            pollTeaserStatus(operation_id);
-
+            setMessage("Studio Delivery: Teaser Completed!");
+            if (onRefresh) onRefresh();
+            setTimeout(() => setMessage(''), 5000);
         } catch (error) {
             console.error("Teaser Error:", error);
+            setMessage('');
             if (error.message === 'QUOTA_EXHAUSTED') {
                 setError("System Busy: Motion queue full. Please wait 60 seconds.");
             } else {
                 setError(`Motion Dept Error: ${error.message}`);
             }
+        } finally {
             setRegenerating(null);
-            setTimeout(() => setError(''), 8000);
         }
-    };
-
-    const pollTeaserStatus = async (opId) => {
-        setMessage("Motion Dept: Rendering Cinematic Asset... (Est. 2-3 mins. You can safely navigate away; we'll sync the result automatically.)");
-        
-        const interval = setInterval(async () => {
-            try {
-                // Use query parameter and cache-buster to ensure fresh status
-                const response = await apiClient(`/api/assets/teaser_status?operation_id=${encodeURIComponent(opId)}&t=${Date.now()}`);
-                
-                if (!response.ok) {
-                    throw new Error(`Server error: ${response.status}`);
-                }
-                const status = await response.json();
-
-                // Check for terminal error state from backend
-                if (status.status === 'error') {
-                    clearInterval(interval);
-                    setError(`Motion Error: ${status.message || 'Render failed'}`);
-                    setRegenerating(null);
-                    setTimeout(() => setError(''), 8000);
-                    return;
-                }
-
-                if (status.done) {
-                    clearInterval(interval);
-                    if (status.video_uri) {
-                        // 3. Finalize asset in Firestore
-                        const projectRef = doc(db, 'universes', universeId, 'projects', projectId);
-                        await updateDoc(projectRef, { teaser_url: status.video_uri });
-                        setMessage("Studio Delivery: Teaser Completed!");
-                        if (onRefresh) onRefresh();
-                    } else {
-                        setError("Art Dept Error: Render completed but no video data returned.");
-                        setTimeout(() => setError(''), 8000);
-                    }
-                    setRegenerating(null);
-                }
-            } catch (err) {
-                console.warn("Poll failed, retrying...", err);
-                // If it's a persistent failure (e.g., 404 or auth), we might want to stop
-                if (err.message.includes('401') || err.message.includes('403')) {
-                    clearInterval(interval);
-                    setRegenerating(null);
-                    setError("Auth Error: Please refresh.");
-                    setTimeout(() => setError(''), 5000);
-                }
-            }
-        }, 15000); // Check every 15 seconds
     };
 
     const handleDownloadPitchDeck = async (regData = {}) => {
@@ -331,13 +290,14 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                     </div>
                     <div className="flex flex-col items-end gap-4">
                         {message && (
-                            <div className="bg-arc-teal/5 border border-arc-teal/20 text-arc-teal px-6 py-2 rounded-sm text-[10px] font-black uppercase tracking-widest flex items-center gap-3 animate-pulse">
+                            <div className="fixed bottom-6 right-6 z-[60] max-w-md bg-[#0b0b0b] border border-arc-teal/40 text-arc-teal px-6 py-3 rounded-sm text-xs font-semibold flex items-center gap-3 shadow-2xl">
                                 <Sparkles className="w-4 h-4" /> {message}
                             </div>
                         )}
                         {error && (
-                            <div className="bg-arc-orange/5 border border-arc-orange/20 text-arc-orange px-6 py-2 rounded-sm text-[10px] font-black uppercase tracking-widest flex items-center gap-3 animate-bounce">
-                                <Zap className="w-4 h-4" /> {error}
+                            <div className="fixed bottom-6 right-6 z-[60] max-w-md bg-[#0b0b0b] border border-arc-orange/50 text-arc-orange px-6 py-3 rounded-sm text-xs font-semibold flex items-center gap-3 shadow-2xl">
+                                <Zap className="w-4 h-4" /> <span className="flex-1">{error}</span>
+                                <button onClick={() => setError('')} aria-label="Dismiss error" className="ml-2 text-arc-orange/70 hover:text-arc-orange font-black text-base leading-none">×</button>
                             </div>
                         )}
                         <div className="flex items-center gap-4">
@@ -383,7 +343,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                 disabled={!!regenerating}
                                 className="text-[9px] font-black uppercase tracking-[0.2em] bg-white hover:bg-arc-teal text-black hover:text-white px-8 py-4 rounded-sm transition-all disabled:opacity-50 shadow-xl"
                             >
-                                {regenerating === 'character' ? "Art Dept Working..." : "Bulk Generate Anchors"}
+                                {regenerating ? "Art Dept Working..." : "Bulk Generate Anchors"}
                             </button>
                         </div>
                     </div>
@@ -398,7 +358,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                     <span className="text-arc-teal text-[10px] font-black uppercase tracking-[0.5em] mb-2 block italic">Selection Required</span>
                                     <h3 className="text-3xl font-black text-white uppercase tracking-tighter">Choose Anchor: {selectionVariants.name}</h3>
                                 </div>
-                                <button onClick={() => setSelectionVariants(null)} className="text-white/70 hover:text-arc-teal uppercase font-black text-[10px] tracking-widest transition-colors">Cancel</button>
+                                <button onClick={() => closeSelection(false)} className="text-white/70 hover:text-arc-teal uppercase font-black text-[10px] tracking-widest transition-colors">Cancel</button>
                             </div>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                                 {selectionVariants.variants.map((v, i) => (
@@ -453,7 +413,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                             className="bg-white text-black px-6 py-3 rounded-sm font-black text-[9px] uppercase tracking-[0.3em] flex items-center gap-3 hover:bg-arc-teal hover:text-white transition-all shadow-2xl"
                                         >
                                             {regenerating === 'poster' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                                            Render Poster
+                                            {regenerating === 'poster' ? 'Rendering…' : 'Render Poster'}
                                         </button>
                                     </div>
                                 </div>
@@ -550,7 +510,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                             className="text-[9px] font-black uppercase tracking-[0.3em] text-white/70 hover:text-arc-teal flex items-center gap-2 transition-colors disabled:opacity-50"
                                         >
                                             {regenerating === char.name ? <RefreshCw className="w-3 h-3 animate-spin text-arc-teal" /> : <RefreshCw className="w-3 h-3" />}
-                                            Regenerate Anchor
+                                            {regenerating === char.name ? 'Rendering…' : 'Regenerate Anchor'}
                                         </button>
                                         <div className="w-2 h-2 rounded-full bg-white/5 group-hover:bg-arc-teal transition-colors" />
                                     </div>

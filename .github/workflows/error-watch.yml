@@ -1,0 +1,39 @@
+name: Error Watch
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Pull server + client errors from the last 24h
+        run: |
+          SINCE=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          gcloud logging read "resource.type=\"cloud_run_revision\" AND timestamp>=\"$SINCE\" AND (severity>=ERROR OR textPayload:\"UNHANDLED\" OR textPayload:\"CLIENT_ERROR\")" \
+            --project arc-studio-box --limit 200 --format='value(timestamp,textPayload)' > errors.txt
+          echo "error lines: $(wc -l < errors.txt)"
+      - name: File or update the error issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s errors.txt ]; then echo "No errors in the last 24h."; exit 0; fi
+          { echo "Unresolved runtime errors from the last 24h ($(date -u +%F)):"; echo; echo '```'; head -100 errors.txt; echo '```'; } > body.md
+          gh label create runtime-error --description "Automated runtime error report" --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          NUM=$(gh issue list --label runtime-error --state open --json number -q '.[0].number' --repo "$GITHUB_REPOSITORY")
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body-file body.md --repo "$GITHUB_REPOSITORY"
+          else
+            gh issue create --title "Runtime errors detected" --label runtime-error --body-file body.md --repo "$GITHUB_REPOSITORY"
+          fi
+          exit 1

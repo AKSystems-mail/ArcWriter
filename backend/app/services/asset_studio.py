@@ -135,11 +135,11 @@ class AssetStudio:
         
         return [r for r in results if r is not None]
 
-    def generate_teaser(self, prompt: str, genre: str = "scifi", aspect_ratio: str = "16:9") -> Optional[Any]:
+    def generate_teaser(self, prompt: str, genre: str = "scifi", aspect_ratio: str = "16:9") -> Optional[str]:
+        """Generates an 8s teaser synchronously via Gemini Omni, uploads to Storage, returns public URL."""
         if not self.client:
             return None
 
-        # Align audio with 'Visual Soul' IDs from the Onboarding Wizard
         audio_map = {
             "scifi": "Audio: Dark ambient synth-wave, futuristic drones, no dialogue.",
             "fantasy": "Audio: Ethereal orchestral strings, mystical choir hums, magical chimes.",
@@ -150,37 +150,40 @@ class AssetStudio:
             "western": "Audio: Rhythmic acoustic strumming, whistling wind, cinematic dusty atmosphere.",
             "romance": "Audio: Soft acoustic guitar, warm romantic pads, intimate and uplifting atmosphere."
         }
-        
-        # Fallback for genre normalization (handles title-case or ID mismatches)
         normalized_genre = str(genre).lower().replace(" ", "")
         if "drama" in normalized_genre: normalized_genre = "indie"
-        if "action" in normalized_genre: normalized_genre = "scifi" # Default high energy to sci-fi/synth
-        
+        if "action" in normalized_genre: normalized_genre = "scifi"
         audio_footer = audio_map.get(normalized_genre, "Audio: Cinematic orchestral soundtrack, no dialogue.")
         enhanced_prompt = f"Professional cinematic motion shot, 8k, highly detailed: {prompt}. {audio_footer}"
-        
-        try:
-            logger.info(f"AssetStudio: Initializing Motion Render with model 'veo-3.1-fast-generate-preview'")
-            logger.info(f"AssetStudio: Prompt: {enhanced_prompt}")
-            
-            # Using correct generate_videos method for Veo
-            # Start video generation - Fast model for cost efficiency (veo-3.0 shut down 2026-06-30)
-            operation = self.client.models.generate_videos(
-                model='veo-3.1-fast-generate-preview',
-                prompt=enhanced_prompt,
-                config=types.GenerateVideosConfig(
-                    aspect_ratio=aspect_ratio,
-                    duration_seconds=8
-                )
-            )
 
-            # The SDK now returns an operation object with a name attribute (the ID)
-            # or sometimes just the ID string depending on version. We normalize to string ID.
-            operation_id = operation.name if hasattr(operation, 'name') else str(operation)
-            logger.info(f"AssetStudio: Operation successfully created: {operation_id}")
-            return operation_id
+        try:
+            logger.info("AssetStudio: Initializing Motion Render with model 'gemini-omni-1.2-flash'")
+            # ponytail: synchronous generation blocks the request (up to a few minutes); Cloud Function timeout is 540s. Move to a task queue if requests start timing out.
+            interaction = self.client.interactions.create(
+                model="gemini-omni-1.2-flash",
+                input=[{"type": "text", "text": enhanced_prompt}],
+                response_format={
+                    "type": "video",
+                    "delivery": "uri",
+                    "aspect_ratio": aspect_ratio,
+                    "resolution": "720p",
+                    "duration": "8s",
+                },
+            )
+            video = getattr(interaction, "output_video", None)
+            uri = getattr(video, "uri", None) if video else None
+            if not uri:
+                logger.error(f"AssetStudio: Teaser returned no video (id={getattr(interaction, 'id', None)})")
+                return None
+            logger.info(f"AssetStudio: Teaser rendered ({getattr(interaction, 'id', None)}), downloading...")
+            video_bytes = self.client.files.download(file=uri)
+            url = self._upload_video_bytes(video_bytes, str(getattr(interaction, "id", None) or "teaser"))
+            if not url:
+                return None
+            logger.info(f"AssetStudio: Teaser uploaded: {url}")
+            return url
         except Exception as e:
-            logger.error(f"AssetStudio: Motion Initialization Failure: {e}")
+            logger.error(f"AssetStudio: Teaser generation failed: {e}")
             logger.error(f"Traceback: {traceback.format_exc()}")
             return None
 
@@ -302,4 +305,4 @@ class AssetStudio:
             return {"status": "error", "done": True, "message": str(e)}
 
     def generate_character_concepts(self, description: str, visual_style: str = "cinematic") -> List[str]:
-        return []
+        return self.generate_character_anchor(description, visual_style)

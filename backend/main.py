@@ -2,10 +2,12 @@
 import os
 import logging
 from typing import List, Optional, Dict, Any
-from fastapi import FastAPI, Depends, HTTPException, Body
+import traceback
+from fastapi import FastAPI, Depends, HTTPException, Body, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from firebase_functions import https_fn
+from firebase_functions import https_fn, options
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -39,7 +41,7 @@ class ServiceRegistry:
     def asset_studio(self):
         if self._asset_studio is None:
             from app.services.asset_studio import AssetStudio
-            self._asset_studio = AssetStudio(self.user_service)
+            self._asset_studio = AssetStudio()
         return self._asset_studio
 
     @property
@@ -120,6 +122,29 @@ app.add_middleware(
 
 from app.utils.firebase_auth_utils import get_current_user, get_firestore_db, verify_project_ownership
 
+@app.exception_handler(Exception)
+async def unhandled_exception(request: Request, exc: Exception):
+    # The Cloud Functions bridge runs TestClient(raise_server_exceptions=False):
+    # without this handler an unhandled error is a blank 500 and leaves no trail.
+    tb = traceback.format_exc()
+    print(f"UNHANDLED {request.method} {request.url.path}: {type(exc).__name__}: {exc}\n{tb}", flush=True)
+    return JSONResponse(status_code=500, content={
+        "detail": f"Internal error: {type(exc).__name__}: {exc}",
+        "path": request.url.path,
+    })
+
+class ClientErrorReport(BaseModel):
+    message: str
+    path: Optional[str] = None
+    status: Optional[int] = None
+    detail: Optional[str] = None
+
+@app.post("/api/client_error")
+async def report_client_error(report: ClientErrorReport):
+    # Errors shown in the UI land in Cloud Logging next to server errors.
+    print(f"CLIENT_ERROR status={report.status} path={report.path} message={report.message} detail={(report.detail or '')[:500]}", flush=True)
+    return {"ok": True}
+
 @app.get("/")
 async def root():
     try:
@@ -168,7 +193,13 @@ async def get_project_details(universe_name: str, project_id: str, user_id: str 
     lazy_initialize()
     try:
         project_config = await verify_project_ownership(universe_name, project_id, user_id)
-        return project_config
+        return {
+            **project_config,
+            "id": project_id,
+            "name": project_config.get("name") or project_config.get("title") or "",
+        }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -234,25 +265,46 @@ async def create_project(
     return {"id": ref.id, "name": name}
 
 class AssetRequest(BaseModel):
-    type: str # 'poster' | 'character'
+    type: str # 'poster' | 'character' | 'character_concepts'
     prompt: Optional[str] = None
     character_name: Optional[str] = None
     universe_id: Optional[str] = None
     project_id: Optional[str] = None
+    title: Optional[str] = None
+    tagline: Optional[str] = None
+    genre: Optional[str] = None
+    style: Optional[str] = None
+    description: Optional[str] = None
+    characters: Optional[List[Dict[str, Any]]] = None
 
 @app.post("/api/assets/generate")
 async def generate_asset(request: AssetRequest, user_id: str = Depends(get_current_user)):
     lazy_initialize()
-    cost = 10 
-    await services.user_service.deduct_credits(user_id, cost)
-    
+    cost = 10
+
     if request.type == 'poster':
-        tagline = await services.logic_engine.generate_one_liner(request.prompt)
-        image_data = services.asset_studio.generate_poster(request.prompt, tagline)
+        tagline = request.tagline or await services.logic_engine.generate_one_liner(request.prompt or request.title or "")
+        image_data = services.asset_studio.generate_poster(
+            request.title or request.prompt or "Untitled",
+            tagline,
+            request.genre or "Drama",
+            request.style or "Cinematic",
+            characters=request.characters,
+        )
+        if not image_data:
+            raise HTTPException(status_code=503, detail="Poster generation failed — GEMINI_API_KEY missing or model error (check server logs)")
+        await services.user_service.deduct_credits(user_id, cost)
         return {"b64_data": image_data, "tagline": tagline}
+
+    if request.type == 'character_concepts':
+        variants = services.asset_studio.generate_character_concepts(request.description or request.prompt or "", request.style or "cinematic")
     else:
-        variants = services.asset_studio.generate_character_variants(request.character_name, request.prompt)
-        return {"variants": variants}
+        variants = services.asset_studio.generate_character_anchor(request.description or request.prompt or "", request.style)
+    variants = [v for v in (variants or []) if v]
+    if not variants:
+        raise HTTPException(status_code=503, detail="Character generation failed — GEMINI_API_KEY missing or model error (check server logs)")
+    await services.user_service.deduct_credits(user_id, cost)
+    return {"variants": variants}
 
 class RegenerateRequest(BaseModel):
     universe_id: str
@@ -263,32 +315,38 @@ class RegenerateRequest(BaseModel):
 @app.post("/api/assets/regenerate")
 async def regenerate_asset(request: RegenerateRequest, user_id: str = Depends(get_current_user)):
     lazy_initialize()
-    try:
-        db = get_firestore_db()
-        project_ref = db.collection("universes").document(request.universe_id).collection("projects").document(request.project_id)
-        project_doc = project_ref.get()
-        if not project_doc.exists:
-            raise HTTPException(status_code=404, detail="Project not found")
-        
-        project_data = project_doc.to_dict()
-        prompt = project_data.get("logline", "")
-        if request.type == 'character':
-            chars = project_data.get("characters", [])
-            char = next((c for c in chars if c['name'] == request.character_name), None)
-            prompt = char['description'] if char else prompt
+    db = get_firestore_db()
+    project_ref = db.collection("universes").document(request.universe_id).collection("projects").document(request.project_id)
+    project_doc = project_ref.get()
+    if not project_doc.exists:
+        raise HTTPException(status_code=404, detail="Project not found")
 
-        # Charge before generating
+    project_data = project_doc.to_dict()
+
+    if request.type == 'poster':
+        prompt = project_data.get("logline") or project_data.get("synopsis") or project_data.get("title") or ""
+        tagline = await services.logic_engine.generate_one_liner(project_data.get("synopsis") or prompt)
+        image_data = services.asset_studio.generate_poster(
+            project_data.get("title") or "Untitled",
+            tagline,
+            project_data.get("genre") or "Drama",
+            project_data.get("vibe") or "Cinematic",
+            characters=project_data.get("characters"),
+        )
+        if not image_data:
+            raise HTTPException(status_code=503, detail="Poster generation failed — GEMINI_API_KEY missing or model error (check server logs)")
         await services.user_service.deduct_credits(user_id, 25)
+        return {"b64_data": image_data, "tagline": tagline}
 
-        if request.type == 'poster':
-            tagline = await services.logic_engine.generate_one_liner(project_data.get("synopsis", prompt))
-            image_data = services.asset_studio.generate_poster(prompt, tagline)
-            return {"b64_data": image_data, "tagline": tagline}
-        else:
-            variants = services.asset_studio.generate_character_variants(request.character_name, prompt)
-            return {"variants": variants}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    chars = project_data.get("characters", [])
+    char = next((c for c in chars if isinstance(c, dict) and c.get('name') == request.character_name), None)
+    if not char:
+        raise HTTPException(status_code=404, detail="Character not found")
+    variants = [v for v in (services.asset_studio.generate_character_anchor(char.get("description") or "", project_data.get("vibe")) or []) if v]
+    if not variants:
+        raise HTTPException(status_code=503, detail="Character generation failed — GEMINI_API_KEY missing or model error (check server logs)")
+    await services.user_service.deduct_credits(user_id, 25)
+    return {"variants": variants}
 
 class TeaserRequest(BaseModel):
     universe_id: str
@@ -297,21 +355,21 @@ class TeaserRequest(BaseModel):
 @app.post("/api/assets/generate_teaser")
 async def generate_teaser(request: TeaserRequest, user_id: str = Depends(get_current_user)):
     lazy_initialize()
-    try:
-        db = get_firestore_db()
-        project_ref = db.collection("universes").document(request.universe_id).collection("projects").document(request.project_id)
-        project_doc = project_ref.get()
-        if not project_doc.exists:
-            raise HTTPException(status_code=404, detail="Project not found")
-        
-        project_data = project_doc.to_dict()
-        prompt = f"{project_data.get('title')}: {project_data.get('logline')}. Visual style: {project_data.get('vibe')}"
-        
-        await services.user_service.deduct_credits(user_id, 50)
-        operation_id = services.asset_studio.generate_teaser_async(prompt)
-        return {"operation_id": operation_id}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    db = get_firestore_db()
+    project_ref = db.collection("universes").document(request.universe_id).collection("projects").document(request.project_id)
+    project_doc = project_ref.get()
+    if not project_doc.exists:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    project_data = project_doc.to_dict()
+    prompt = f"{project_data.get('title')}: {project_data.get('logline')}. Visual style: {project_data.get('vibe')}"
+
+    teaser_url = services.asset_studio.generate_teaser(prompt, project_data.get("genre") or "indie")
+    if not teaser_url:
+        raise HTTPException(status_code=503, detail="Teaser generation failed — GEMINI_API_KEY missing or model error (check server logs)")
+    await services.user_service.deduct_credits(user_id, 50)
+    project_ref.update({"teaser_url": teaser_url})
+    return {"teaser_url": teaser_url}
 
 @app.get("/api/assets/teaser_status")
 async def get_teaser_status(operation_id: str, user_id: str = Depends(get_current_user)):
@@ -383,8 +441,9 @@ lazy_initialize()
 @https_fn.on_request(
     region="us-central1",
     memory=4096,
-    timeout_sec=300,
-    min_instances=0
+    timeout_sec=540,
+    min_instances=0,
+    secrets=[options.SecretParam("GEMINI_API_KEY")],
 )
 def api(req: https_fn.Request) -> https_fn.Response:
     from asgiref.sync import async_to_sync

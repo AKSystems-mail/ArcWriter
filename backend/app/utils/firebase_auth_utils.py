@@ -3,6 +3,7 @@
 import firebase_admin
 from firebase_admin import auth, credentials, firestore
 import os
+from typing import Optional
 
 # Initialize Firebase Admin SDK if not already initialized
 # This function should be called once at application startup.
@@ -59,7 +60,7 @@ async def verify_token(id_token: str):
 
 from fastapi import Header, HTTPException, status
 
-async def get_current_user(authorization: str = Header(...)):
+async def get_current_user(authorization: Optional[str] = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid authentication scheme. Token required.")
     
