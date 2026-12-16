@@ -47,7 +47,7 @@ textarea.script-block {
   outline: none !important;
   padding: 0 !important;
   margin: 0;
-  line-height: 1.4; /* Slightly increased for readability */
+  line-height: 12pt; /* standard 6 lines per inch at 12pt Courier */
   font-size: 12pt;
   color: black;
   background: transparent;
@@ -77,21 +77,19 @@ textarea.script-block:focus {
 
 .character {
   text-transform: uppercase;
-  width: 50% !important;
-  margin-left: 2in !important;
-  margin-top: 1em !important;
+  width: 2.3in !important;      /* 3.7in from page edge, 2.3in wide */
+  margin-left: 2.2in !important;
 }
 
 .dialogue {
-  width: 70% !important;
+  width: 3.5in !important;      /* 2.5in from page edge, 3.5in wide (35 chars) */
   margin-left: 1in !important;
-  margin-right: 1.5in !important;
   margin-bottom: 1em !important;
 }
 
 .parenthetical {
-  width: 40% !important;
-  margin-left: 1.5in !important;
+  width: 2.5in !important;      /* 3.1in from page edge, 2.5in wide (25 chars) */
+  margin-left: 1.6in !important;
   margin-bottom: 0 !important;
 }
 

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronRight, FileText, ArrowLeft, Save, Target, BrainCircuit, RefreshCw, History, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatLine } from '../utils/formatUtils';
+import { paginate } from '../utils/screenplayLayout';
 import StoryInsights from './StoryInsights';
 import SourceMaterialDrawer from './SourceMaterialDrawer';
 import HistorySidebar from './HistorySidebar';
@@ -12,6 +13,16 @@ import { db, auth } from '../firebase';
 import { doc, setDoc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
+
+// Alt + number switches the focused block's type; shown on the bottom FormatButtons.
+const FORMAT_OPTIONS = [
+  { type: 'Scene Heading', label: 'Slugline', key: '1' },
+  { type: 'Action', label: 'Action', key: '2' },
+  { type: 'Character', label: 'Character', key: '3' },
+  { type: 'Dialogue', label: 'Dialogue', key: '4' },
+  { type: 'Parenthetical', label: 'Parenthetical', key: '5' },
+  { type: 'Act Break', label: 'Act Break', key: '6' },
+];
 
 const ScriptEditor = ({ universeId, projectId }) => {
   const navigate = useNavigate();
@@ -42,6 +53,30 @@ const ScriptEditor = ({ universeId, projectId }) => {
   const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
   const blockRefs = useRef({});
   const saveTimerRef = useRef(null);
+  // One-time hint: native textareas only select inside one block, so a drag that leaves the
+  // block (or Cmd/Ctrl+A) teaches the rule once instead of silently doing a partial selection.
+  const [showBlockHint, setShowBlockHint] = useState(false);
+  const hintTimerRef = useRef(null);
+  const hintShownRef = useRef(localStorage.getItem('aw_block_hint_seen') === '1');
+  const dragRef = useRef(null);
+  const offerBlockHint = useCallback(() => {
+    if (hintShownRef.current) return;
+    hintShownRef.current = true;
+    localStorage.setItem('aw_block_hint_seen', '1');
+    setShowBlockHint(true);
+    clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = setTimeout(() => setShowBlockHint(false), 7000);
+  }, []);
+  useEffect(() => {
+    const onUp = (e) => {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      if (!drag || drag.el.contains(e.target)) return;
+      if (drag.el.selectionStart !== drag.el.selectionEnd) offerBlockHint();
+    };
+    document.addEventListener('mouseup', onUp);
+    return () => document.removeEventListener('mouseup', onUp);
+  }, [offerBlockHint]);
 
   // Autocomplete State
   const [autocompleteSuggestions, setAutocompleteSuggestions] = useState([]);
@@ -257,7 +292,7 @@ const ScriptEditor = ({ universeId, projectId }) => {
     const el = blockRefs.current[id];
     if (el) {
       el.style.height = '0px'; 
-      const newHeight = Math.max(24, el.scrollHeight);
+      const newHeight = Math.max(16, el.scrollHeight);
       el.style.height = newHeight + 'px';
     }
   }, []);
@@ -278,13 +313,11 @@ const ScriptEditor = ({ universeId, projectId }) => {
 
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && !isNaN(e.key)) {
-        const num = parseInt(e.key);
-        const formats = ['Scene Heading', 'Action', 'Character', 'Dialogue', 'Parenthetical', 'Act Break'];
-        if (num >= 1 && num <= 6) {
-          e.preventDefault();
-          handleFormatChangeRef.current(formats[num - 1]);
-        }
+      // Alt+digit (not Ctrl/Cmd+digit, which browsers reserve for tab switching).
+      // Match on e.code so macOS Option+digit character output still works.
+      if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-6]$/.test(e.code)) {
+        e.preventDefault();
+        handleFormatChangeRef.current(FORMAT_OPTIONS[parseInt(e.code.slice(-1), 10) - 1].type);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
@@ -390,7 +423,9 @@ const ScriptEditor = ({ universeId, projectId }) => {
         if (blockRefs.current[newBlock.id]) blockRefs.current[newBlock.id].focus();
       }, 0);
     }
-    if (e.key === 'Backspace' && blocks[index].text !== '' && e.target.selectionStart === 0 && index > 0) {
+    if ((e.metaKey || e.ctrlKey) && e.code === 'KeyA' && blocks.length > 1) offerBlockHint();
+
+    if (e.key === 'Backspace' && blocks[index].text !== '' && e.target.selectionStart === 0 && e.target.selectionEnd === 0 && index > 0) {
       e.preventDefault();
       const prevBlock = blocks[index - 1];
       const currentBlock = blocks[index];
@@ -685,42 +720,12 @@ const ScriptEditor = ({ universeId, projectId }) => {
   }, [blocks, focusedBlockId, isSaved, saveScriptToFirestore, universeId, projectId]);
 
   const renderPages = () => {
-    const TARGET_UNITS_PER_PAGE = 40; 
-    const pages = [];
-    let currentPage = [];
-    let currentUnits = 0;
-
-    blocks.forEach((block, index) => {
-      const text = block.text || "";
-      let charsPerLine = 60;
-      let unitWeight = 1; // Default for Action
-
-      if (block.type === 'Scene Heading') unitWeight = 2; // Sluglines have space before
-      if (block.type === 'Character') unitWeight = 1;
-      if (block.type === 'Parenthetical') charsPerLine = 25;
-      if (block.type === 'Dialogue') {
-          charsPerLine = 35;
-          unitWeight = 0; // Dialogue weight is purely its line count
-      }
-      if (block.type === 'Act Break') unitWeight = 3;
-
-      const estimatedLines = Math.max(1, Math.ceil(text.length / charsPerLine));
-      const totalBlockUnits = estimatedLines + unitWeight;
-
-      if (currentUnits + totalBlockUnits > TARGET_UNITS_PER_PAGE && currentPage.length > 0) {
-        pages.push(currentPage);
-        currentPage = [];
-        currentUnits = 0;
-      }
-      
-      currentPage.push({ ...block, index });
-      currentUnits += totalBlockUnits;
-    });
-
-    if (currentPage.length > 0) pages.push(currentPage);
+    const pages = paginate(blocks);
     return pages.map((pageBlocks, pageIndex) => (
       <div key={pageIndex} className="script-page relative mb-8 shadow-2xl border-b-2 border-dashed border-gray-200">
-        <div className="absolute top-4 right-8 text-black/20 text-xs font-mono select-none">{pageIndex + 1}.</div>
+        {pageIndex > 0 && (
+          <div className="absolute top-[0.5in] right-[1in] text-black/20 text-xs font-mono select-none">{pageIndex + 1}.</div>
+        )}
         {pageBlocks.map((block) => {
           const { className } = formatLine(block.type, block.text);
           const isActBreak = block.type === 'Act Break';
@@ -732,6 +737,7 @@ const ScriptEditor = ({ universeId, projectId }) => {
                 value={block.text}
                 onChange={(e) => handleTextChange(block.id, e.target.value, block.type)}
                 onKeyDown={(e) => handleKeyDown(e, block.index)}
+                onMouseDown={(e) => { dragRef.current = { el: e.currentTarget }; }}
                 onFocus={() => {
                   setFocusedBlockId(block.id);
                   setShowAutocomplete(false);
@@ -833,12 +839,9 @@ const ScriptEditor = ({ universeId, projectId }) => {
 
         <div className="h-24 bg-[#050505] border-t border-white/5 flex items-center justify-between px-10 z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
           <div className="flex items-center gap-2">
-            <FormatButton label="Slugline" shortcut="1" isActive={activeFormat === 'Scene Heading'} onClick={() => handleFormatChange('Scene Heading')} />
-            <FormatButton label="Action" shortcut="2" isActive={activeFormat === 'Action'} onClick={() => handleFormatChange('Action')} />
-            <FormatButton label="Character" shortcut="3" isActive={activeFormat === 'Character'} onClick={() => handleFormatChange('Character')} />
-            <FormatButton label="Dialogue" shortcut="4" isActive={activeFormat === 'Dialogue'} onClick={() => handleFormatChange('Dialogue')} />
-            <FormatButton label="Parenthetical" shortcut="5" isActive={activeFormat === 'Parenthetical'} onClick={() => handleFormatChange('Parenthetical')} />
-            <FormatButton label="Act Break" shortcut="6" isActive={activeFormat === 'Act Break'} onClick={() => handleFormatChange('Act Break')} />
+            {FORMAT_OPTIONS.map(({ type, label, key }) => (
+              <FormatButton key={type} label={label} shortcut={key} isActive={activeFormat === type} onClick={() => handleFormatChange(type)} />
+            ))}
           </div>
 
           <div className="relative">
@@ -915,6 +918,12 @@ const ScriptEditor = ({ universeId, projectId }) => {
         onSaveMilestone={handleSaveMilestone}
         isSaving={isSaving}
       />
+
+      {showBlockHint && (
+        <div role="status" className="fixed bottom-28 left-1/2 -translate-x-1/2 z-[300] max-w-md px-5 py-3 rounded-sm bg-[#111] border border-arc-teal/40 text-white text-[11px] font-medium shadow-2xl animate-fade-in">
+          Screenplay text is split into blocks — select, copy, or delete one block at a time.
+        </div>
+      )}
     </div>
   );
 };
@@ -922,10 +931,12 @@ const ScriptEditor = ({ universeId, projectId }) => {
 const FormatButton = ({ label, shortcut, isActive, onClick }) => (
   <button
     onMouseDown={(e) => { e.preventDefault(); onClick(); }}
-    className={`relative px-6 py-3 rounded-sm font-black text-[9px] uppercase tracking-[0.2em] transition-all duration-500 border group ${isActive ? 'bg-arc-teal border-arc-teal text-black shadow-glow' : 'bg-transparent border-white/5 text-white/70 hover:text-arc-teal hover:border-white/20'}`}
+    title={`${label} (Alt+${shortcut})`}
+    aria-keyshortcuts={`Alt+${shortcut}`}
+    className={`flex flex-col items-center gap-1.5 px-5 py-2.5 rounded-sm font-black text-[9px] uppercase tracking-[0.2em] transition-all duration-500 border ${isActive ? 'bg-arc-teal border-arc-teal text-black shadow-glow' : 'bg-transparent border-white/5 text-white/70 hover:text-arc-teal hover:border-white/20'}`}
   >
-    <span className={`absolute top-1 left-1.5 text-[7px] font-black transition-opacity ${isActive ? 'opacity-50' : 'opacity-20 group-hover:opacity-100'}`}>{shortcut}</span>
-    {label}
+    <span>{label}</span>
+    <kbd className={`px-1.5 py-0.5 rounded-sm border font-mono text-[10px] font-bold leading-none tracking-normal ${isActive ? 'border-black/30 bg-black/10 text-black' : 'border-white/20 bg-white/5 text-white/60'}`}>Alt+{shortcut}</kbd>
   </button>
 );
 

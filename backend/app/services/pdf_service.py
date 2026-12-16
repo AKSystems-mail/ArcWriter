@@ -1,17 +1,80 @@
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, PageBreak, Table, TableStyle
+from reportlab.platypus.flowables import Flowable
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib import colors
 from io import BytesIO
 from datetime import datetime
+from xml.sax.saxutils import escape
 import requests
 import qrcode
 import logging
 from typing import Dict, Any, List
 
 logger = logging.getLogger(__name__)
+
+# Screenplay layout — mirrors frontend/src/utils/screenplayLayout.js. Keep both in sync.
+# Industry standard (Final Draft / WriterSolo): US Letter, 1.5in left / 1.0in right /
+# 1.0in top / 1.0in bottom margins, Courier 12pt, 6 lines per inch (= 12pt line pitch).
+SCRIPT_LINE_PT = 12
+PAGE_LINES = 54  # 9in of text (11in - 1in - 1in) / 12pt line pitch
+# The PDF script section starts with "PRODUCTION ASSET" + "The Screenplay" (with its
+# spaceAfter) + 0.2in spacer = 66.4pt, so page 1 holds 6 fewer lines. The editor uses
+# the same capacity so both paginate at the same block.
+FIRST_PAGE_LINES = 48
+# block type -> (characters per line, blank 12pt line after the block)
+BLOCK_LAYOUT = {
+    'scene heading': (60, True),   # 6.0in column = 60 chars
+    'slugline': (60, True),
+    'action': (60, True),
+    'character': (23, False),      # 3.7in from page edge, 2.3in wide
+    'dialogue': (35, True),        # 2.5in from page edge, 3.5in wide
+    'parenthetical': (25, False),  # 3.1in from page edge, 2.5in wide
+    'act break': (60, True),
+}
+
+
+def wrap_text(text: str, chars: int) -> List[str]:
+    """Greedy word wrap identical to wrapText() in screenplayLayout.js (screen + PDF page counts must match)."""
+    out = []
+    for para in (text or '').split('\n'):
+        line = ''
+        for word in para.split(' '):
+            if line and len(line) + 1 + len(word) <= chars:
+                line += ' ' + word
+            elif not line:
+                while len(word) > chars:
+                    out.append(word[:chars])
+                    word = word[chars:]
+                line = word
+            else:
+                out.append(line)
+                while len(word) > chars:
+                    out.append(word[:chars])
+                    word = word[chars:]
+                line = word
+        out.append(line)
+    return out
+
+
+def block_units(block: Dict[str, Any]) -> int:
+    chars, gap = BLOCK_LAYOUT.get((block.get('type') or 'Action').lower(), (60, True))
+    return len(wrap_text(block.get('text'), chars)) + (1 if gap else 0)
+
+
+class _ScriptStart(Flowable):
+    """Zero-size marker recording the physical page where the screenplay starts."""
+    width = 0
+    height = 0
+
+    def __init__(self, doc):
+        super().__init__()
+        self.doc = doc
+
+    def draw(self):
+        self.doc._script_first_page = self.canv.getPageNumber()
 
 class PDFService:
     def __init__(self):
@@ -24,12 +87,14 @@ class PDFService:
         self.styles.add(ParagraphStyle(name='ArcBody', fontSize=11, leading=15, fontName='Helvetica'))
         
         # Screenplay Standards (Courier)
-        self.styles.add(ParagraphStyle(name='ScriptSlug', fontSize=12, leading=14, fontName='Courier-Bold', spaceBefore=12, spaceAfter=12))
-        self.styles.add(ParagraphStyle(name='ScriptAction', fontSize=12, leading=14, fontName='Courier', spaceAfter=12))
-        self.styles.add(ParagraphStyle(name='ScriptChar', fontSize=12, leading=14, fontName='Courier', leftIndent=2.0*inch, spaceBefore=6))
-        self.styles.add(ParagraphStyle(name='ScriptDialogue', fontSize=12, leading=14, fontName='Courier', leftIndent=1.0*inch, rightIndent=1.0*inch, spaceAfter=6))
-        self.styles.add(ParagraphStyle(name='ScriptParenthetical', fontSize=12, leading=14, fontName='Courier', leftIndent=1.5*inch, rightIndent=1.5*inch))
-        self.styles.add(ParagraphStyle(name='ScriptActBreak', fontSize=12, leading=14, fontName='Courier-Bold', alignment=TA_CENTER, spaceBefore=24, spaceAfter=24))
+        # Screenplay standards (Final Draft / WriterSolo): relative to the text frame
+        # (6in wide: 1.5in left, 1.0in right on the page); see frontend/src/index.css.
+        self.styles.add(ParagraphStyle(name='ScriptSlug', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier-Bold', spaceAfter=12))
+        self.styles.add(ParagraphStyle(name='ScriptAction', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier', spaceAfter=12))
+        self.styles.add(ParagraphStyle(name='ScriptChar', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier', leftIndent=2.2*inch, rightIndent=1.5*inch))
+        self.styles.add(ParagraphStyle(name='ScriptDialogue', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier', leftIndent=1.0*inch, rightIndent=1.5*inch, spaceAfter=12))
+        self.styles.add(ParagraphStyle(name='ScriptParenthetical', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier', leftIndent=1.6*inch, rightIndent=1.9*inch))
+        self.styles.add(ParagraphStyle(name='ScriptActBreak', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier-Bold', alignment=TA_CENTER, spaceAfter=12))
         
         # Industry Standard Title Page (Strict Courier)
         self.styles.add(ParagraphStyle(name='IndustryTitle', fontSize=12, fontName='Courier-Bold', alignment=TA_CENTER, leading=14, spaceAfter=12))
@@ -73,17 +138,25 @@ class PDFService:
             canvas.setStrokeAlpha(1.0) # Reset
             canvas.setFillAlpha(1.0)
             
-        # 2. Page Number (Top Right, starting after title pages)
-        # Note: Professional scripts put numbers top right
+        # 2. Page Number (Top Right, flush to the right margin, 0.5in from the top)
+        # Standard: title page and the first page of the screenplay are unnumbered.
         if doc.page > 1:
-            canvas.setFont('Courier', 12)
-            canvas.drawRightString(7.75*inch, 10.5*inch, f"{doc.page - 1}.")
+            first_script_page = getattr(doc, '_script_first_page', None)
+            if first_script_page is not None and doc.page > first_script_page:
+                canvas.setFont('Courier', 12)
+                canvas.drawRightString(7.5*inch, 10.5*inch, f"{doc.page - first_script_page + 1}.")
             
         canvas.restoreState()
 
     def compile_master_deck(self, project_data: Dict[str, Any], script_blocks: List[Dict[str, Any]] = None, include_sections: List[str] = None, recipient: str = None) -> BytesIO:
         buffer = BytesIO()
-        doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch, leftMargin=0.75*inch, rightMargin=0.75*inch)
+        # SimpleDocTemplate hard-codes 6pt of frame padding per side. Subtract it from each margin so
+        # the visible text box is exactly the standard 1.5in/1.0in left/right, 1.0in top/bottom,
+        # giving a 6.0in x 9.0in column (60 chars / 54 lines of 12pt Courier) with no re-wrapping.
+        pad = 6
+        doc = SimpleDocTemplate(buffer, pagesize=letter,
+                                topMargin=1.0*inch - pad, bottomMargin=1.0*inch - pad,
+                                leftMargin=1.5*inch - pad, rightMargin=1.0*inch - pad)
         story = []
 
         # Default to all sections if none specified
@@ -110,18 +183,32 @@ class PDFService:
             current_year = "2026"
         copy_year = str(reg.get('copyright_year') or current_year)
 
+        # 9.0in frame height minus a 6pt safety margin: the non-script pages size their flexible
+        # spacers from this so a long title / multi-line contact / poster never pushes the page
+        # onto a second sheet now that the frame is the standard 1.0in top/bottom.
+        page_budget = 9*inch - 6
+
+        def para_height(p):
+            return p.wrap(6*inch, page_budget)[1] + p.getSpaceBefore() + p.getSpaceAfter()
+
         # --- PAGE 1: VISUAL SOUL COVER ---
         if 'cover' in include_sections:
+            title_p = Paragraph(title, self.styles['ArcTitle'])
+            log_p = Paragraph(logline, self.styles['ArcLogline'])
+            cover_fixed = 1*inch + 0.2*inch + 0.5*inch + para_height(title_p) + para_height(log_p)
             story.append(Spacer(1, 1*inch))
-            story.append(Paragraph(title, self.styles['ArcTitle']))
+            story.append(title_p)
             story.append(Spacer(1, 0.2*inch))
-            story.append(Paragraph(logline, self.styles['ArcLogline']))
+            story.append(log_p)
             story.append(Spacer(1, 0.5*inch))
 
             if poster_url:
                 p_img = self._fetch_image(poster_url)
-                if p_img:
-                    img = Image(p_img, width=4.5*inch, height=6*inch) # Normalized
+                avail = page_budget - cover_fixed
+                if p_img and avail >= 1.5*inch:
+                    # Keep the 4.5:6 ratio; shrink only when the text above needs the room.
+                    img_h = min(6*inch, avail)
+                    img = Image(p_img, width=img_h * 0.75, height=img_h)
                     img.hAlign = 'CENTER'
                     story.append(img)
             
@@ -129,26 +216,30 @@ class PDFService:
 
         # --- INDUSTRY TITLE PAGE (Always before script if script included) ---
         if 'script' in include_sections:
-            # WGA (Top Right)
-            if wga_number:
-                story.append(Paragraph(f"WGAw Reg: {wga_number}", self.styles['IndustryContact']))
-            
-            story.append(Spacer(1, 3.5*inch))
-            story.append(Paragraph(f"<u>{title}</u>", self.styles['IndustryTitle']))
-            story.append(Spacer(1, 0.2*inch))
-            story.append(Paragraph("Written by", self.styles['IndustryStandard']))
-            story.append(Spacer(1, 0.1*inch))
-            story.append(Paragraph(author_name, self.styles['IndustryStandard']))
-            
-            story.append(Spacer(1, 4*inch))
-            
-            # Contact & Legal Footer
-            footer_data = [
-                [Paragraph(contact_info.replace('\n', '<br/>'), self.styles['IndustryContact']), 
-                 Paragraph(f"&copy; {copy_year} {author_name}.<br/>All Rights Reserved.", self.styles['IndustryLegal'])]
-            ]
-            footer_table = Table(footer_data, colWidths=[4*inch, 3*inch])
+            wga_p = Paragraph(f"WGAw Reg: {wga_number}", self.styles['IndustryContact']) if wga_number else None
+            title_p = Paragraph(f"<u>{title}</u>", self.styles['IndustryTitle'])
+            wb_p = Paragraph("Written by", self.styles['IndustryStandard'])
+            author_p = Paragraph(author_name, self.styles['IndustryStandard'])
+            footer_table = Table(
+                [[Paragraph(contact_info.replace('\n', '<br/>'), self.styles['IndustryContact']),
+                  Paragraph(f"&copy; {copy_year} {author_name}.<br/>All Rights Reserved.", self.styles['IndustryLegal'])]],
+                colWidths=[3.2*inch, 2.8*inch])
             footer_table.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'BOTTOM')]))
+            footer_h = footer_table.wrap(6*inch, page_budget)[1]
+
+            fixed_h = ((para_height(wga_p) if wga_p else 0) + para_height(title_p) + 0.2*inch
+                       + para_height(wb_p) + 0.1*inch + para_height(author_p) + footer_h)
+            spare = max(0.5*inch, page_budget - fixed_h)
+
+            if wga_p:
+                story.append(wga_p)
+            story.append(Spacer(1, spare * 0.45))
+            story.append(title_p)
+            story.append(Spacer(1, 0.2*inch))
+            story.append(wb_p)
+            story.append(Spacer(1, 0.1*inch))
+            story.append(author_p)
+            story.append(Spacer(1, spare * 0.55))
             story.append(footer_table)
             
             story.append(PageBreak())
@@ -203,7 +294,7 @@ class PDFService:
                 desc_text = f"<b>{char_name}</b> ({char_role})<br/><br/>{char_desc}"
                 row_data.append(Paragraph(desc_text, self.styles['ArcBody']))
 
-                c_table = Table([row_data], colWidths=[1.4*inch, 5*inch])
+                c_table = Table([row_data], colWidths=[1.4*inch, 4.6*inch])
                 c_table.setStyle(TableStyle([
                     ('VALIGN', (0,0), (-1,-1), 'TOP'),
                     ('BOTTOMPADDING', (0,0), (-1,-1), 24)
@@ -214,53 +305,47 @@ class PDFService:
 
         # --- PAGE 4+: THE SCRIPT ---
         if 'script' in include_sections:
+            story.append(_ScriptStart(doc))
             story.append(Paragraph("PRODUCTION ASSET", self.styles['ArcSubHeading']))
             story.append(Paragraph("The Screenplay", self.styles['ArcHeading']))
             story.append(Spacer(1, 0.2*inch))
 
             if script_blocks:
-                TARGET_UNITS_PER_PAGE = 40
                 current_units = 0
-                
+                capacity = FIRST_PAGE_LINES
+                style_map = {
+                    'slugline': 'ScriptSlug',
+                    'scene heading': 'ScriptSlug',
+                    'action': 'ScriptAction',
+                    'character': 'ScriptChar',
+                    'dialogue': 'ScriptDialogue',
+                    'parenthetical': 'ScriptParenthetical',
+                    'act break': 'ScriptActBreak'
+                }
+
                 for block in script_blocks:
-                    b_type = block.get('type', 'action').lower()
-                    text = block.get('text', '').strip()
-                    
-                    # Logic-based line weight calculation (matching frontend)
-                    chars_per_line = 60
-                    unit_weight = 1 # Default for Action
-                    
-                    if b_type == 'scene heading' or b_type == 'slugline': unit_weight = 2
-                    if b_type == 'character': unit_weight = 1
-                    if b_type == 'parenthetical': chars_per_line = 25
-                    if b_type == 'dialogue':
-                        chars_per_line = 35
-                        unit_weight = 0
-                    if b_type == 'act break': unit_weight = 3
-                    
-                    import math
-                    estimated_lines = max(1, math.ceil(len(text) / chars_per_line))
-                    total_block_units = estimated_lines + unit_weight
-                    
-                    # Check if we need a page break BEFORE adding this block
-                    if current_units + total_block_units > TARGET_UNITS_PER_PAGE:
+                    b_type = (block.get('type') or 'Action').lower()
+                    text = block.get('text') or ''
+                    chars, gap = BLOCK_LAYOUT.get(b_type, (60, True))
+                    lines = wrap_text(text, chars)
+                    units = len(lines) + (1 if gap else 0)
+
+                    # Same rule as the editor: break BEFORE a block that would overflow the page.
+                    # ponytail: a single block taller than a page overflows onto the next PDF page
+                    # (editor can't split blocks either); needs a split rule if 50+ line blocks matter.
+                    if current_units and current_units + units > capacity:
                         story.append(PageBreak())
                         current_units = 0
-                    
-                    style_map = {
-                        'slugline': 'ScriptSlug',
-                        'scene heading': 'ScriptSlug',
-                        'action': 'ScriptAction',
-                        'character': 'ScriptChar',
-                        'dialogue': 'ScriptDialogue',
-                        'parenthetical': 'ScriptParenthetical',
-                        'act break': 'ScriptActBreak'
-                    }
-                    
+                        capacity = PAGE_LINES
+
                     para_style = self.styles.get(style_map.get(b_type, 'ScriptAction'))
-                    if b_type == 'slugline' or b_type == 'act break': text = text.upper()
-                    story.append(Paragraph(text, para_style))
-                    current_units += total_block_units
+                    if b_type in ('slugline', 'scene heading', 'character', 'act break'):
+                        lines = [ln.upper() for ln in lines]
+                    # Explicit line breaks from the shared wrap model: page heights are exact,
+                    # so ReportLab never re-wraps and silently adds a page.
+                    para_text = '<br/>'.join(escape(ln) for ln in lines)
+                    story.append(Paragraph(para_text, para_style))
+                    current_units += units
             else:
                 story.append(Paragraph("Full script asset currently in production.", self.styles['ArcBody']))
 
