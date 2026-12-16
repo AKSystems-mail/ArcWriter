@@ -21,7 +21,8 @@ jobs:
         run: |
           SINCE=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
           gcloud logging read "resource.type=\"cloud_run_revision\" AND timestamp>=\"$SINCE\" AND (severity>=ERROR OR textPayload:\"UNHANDLED\" OR textPayload:\"CLIENT_ERROR\")" \
-            --project arc-studio-box --limit 200 --format='value(timestamp,textPayload)' > errors.txt
+            --project arc-studio-box --limit 200 --format=json \
+            | jq -r '.[] | [.timestamp, (.textPayload // .jsonPayload.message // .httpRequest.requestUrl // .protoPayload.status.message // "(no message)")] | @tsv' > errors.txt
           echo "error lines: $(wc -l < errors.txt)"
       - name: File or update the error issue
         env:
