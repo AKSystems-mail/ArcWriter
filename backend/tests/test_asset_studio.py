@@ -41,6 +41,12 @@ class TestAssetStudio(unittest.TestCase):
 
         self.assertIsNone(self.studio.generate_teaser("test prompt"))
 
+    def test_generate_teaser_surfaces_depleted_credits(self):
+        self.studio.client.interactions.create.side_effect = Exception("Error code: 402 - prepayment credits are depleted")
+
+        with self.assertRaisesRegex(RuntimeError, "prepayment credits are depleted"):
+            self.studio.generate_teaser("test prompt")
+
     def test_generate_poster_calls_gemini_flash_image_with_correct_config(self):
         mock_response = MagicMock()
         mock_part = MagicMock()

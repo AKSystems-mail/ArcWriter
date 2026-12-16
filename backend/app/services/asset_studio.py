@@ -185,6 +185,9 @@ class AssetStudio:
         except Exception as e:
             logger.error(f"AssetStudio: Teaser generation failed: {e}")
             logger.error(f"Traceback: {traceback.format_exc()}")
+            msg = str(e).lower()
+            if "prepayment credits" in msg or "402" in msg:
+                raise RuntimeError("Gemini AI Studio prepayment credits are depleted — top up at aistudio.google.com/projects") from e
             return None
 
     def _upload_video_bytes(self, video_bytes: bytes, operation_id: str) -> Optional[str]:

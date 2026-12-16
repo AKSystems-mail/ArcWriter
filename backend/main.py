@@ -364,7 +364,10 @@ async def generate_teaser(request: TeaserRequest, user_id: str = Depends(get_cur
     project_data = project_doc.to_dict()
     prompt = f"{project_data.get('title')}: {project_data.get('logline')}. Visual style: {project_data.get('vibe')}"
 
-    teaser_url = services.asset_studio.generate_teaser(prompt, project_data.get("genre") or "indie")
+    try:
+        teaser_url = services.asset_studio.generate_teaser(prompt, project_data.get("genre") or "indie")
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
     if not teaser_url:
         raise HTTPException(status_code=503, detail="Teaser generation failed — GEMINI_API_KEY missing or model error (check server logs)")
     await services.user_service.deduct_credits(user_id, 50)
