@@ -173,22 +173,7 @@ async def list_universes(user_id: str = Depends(get_current_user)):
     docs = db.collection("universes").where("owner_id", "==", user_id).stream()
     return [{"name": doc.id} for doc in docs]
 
-class ProjectResponse(BaseModel):
-    id: str
-    name: str
-    title: Optional[str] = None
-    logline: Optional[str] = None
-    genre: Optional[str] = None
-    vibe: Optional[str] = None
-    poster_url: Optional[str] = None
-    teaser_url: Optional[str] = None
-    created_at: Optional[Any] = None
-    insights: Optional[Dict[str, Any]] = None
-    beat_sheet_data: Optional[Dict[str, Any]] = None
-    source_material: Optional[str] = None
-    format: Optional[str] = "movie"
-
-@app.get("/api/project/{universe_name}/{project_id}", response_model=ProjectResponse)
+@app.get("/api/project/{universe_name}/{project_id}")
 async def get_project_details(universe_name: str, project_id: str, user_id: str = Depends(get_current_user)):
     lazy_initialize()
     try:
@@ -197,6 +182,7 @@ async def get_project_details(universe_name: str, project_id: str, user_id: str 
             **project_config,
             "id": project_id,
             "name": project_config.get("name") or project_config.get("title") or "",
+            "format": project_config.get("format") or "movie",
         }
     except HTTPException:
         raise
