@@ -58,7 +58,7 @@ jobs:
           python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install frontend dependencies (hosting predeploy builds dist)
         working-directory: frontend
         run: npm ci
