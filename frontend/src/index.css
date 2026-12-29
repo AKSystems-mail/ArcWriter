@@ -93,6 +93,29 @@ textarea.script-block:focus {
   margin-bottom: 0 !important;
 }
 
+/* Synthetic lines printed by the page splitter: the repeated "(CONT'D)" cue and "(MORE)".
+   One 12pt line each, same box as the real elements, so the split page still ends at 54 lines. */
+.script-synth {
+  display: block;
+  height: 12pt;
+  line-height: 12pt;
+  font-size: 12pt;
+  font-family: inherit;
+  color: black;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.script-more {
+  margin-bottom: 0 !important;
+  text-align: right;
+}
+
+/* Head of a block that continues on the next page: no blank line after it. */
+.script-nogap {
+  margin-bottom: 0 !important;
+}
+
 .logic-error-underline {
   text-decoration: underline;
   text-decoration-style: wavy;

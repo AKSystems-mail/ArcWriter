@@ -3,7 +3,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Page
 from reportlab.platypus.flowables import Flowable
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib import colors
 from io import BytesIO
 from datetime import datetime
@@ -32,32 +32,128 @@ BLOCK_LAYOUT = {
 }
 
 
-def wrap_text(text: str, chars: int) -> List[str]:
-    """Greedy word wrap identical to wrapText() in screenplayLayout.js (screen + PDF page counts must match)."""
+def wrap_lines(text: str, chars: int) -> List[Dict[str, Any]]:
+    """Greedy word wrap identical to wrapLines() in screenplayLayout.js (screen + PDF page counts must match).
+
+    Returns [{'text', 'start', 'end'}] with char offsets into the source text so a page
+    break inside a block can slice the text without losing or inventing a space.
+    """
+    src = text or ''
     out = []
-    for para in (text or '').split('\n'):
+    para_start = 0
+    for para in src.split('\n'):
         line = ''
+        start = para_start
+        at = 0
         for word in para.split(' '):
+            word_at = para_start + at
             if line and len(line) + 1 + len(word) <= chars:
                 line += ' ' + word
             elif not line:
-                while len(word) > chars:
-                    out.append(word[:chars])
-                    word = word[chars:]
-                line = word
+                w, w_at = word, word_at
+                while len(w) > chars:
+                    out.append({'text': w[:chars], 'start': w_at, 'end': w_at + chars})
+                    w, w_at = w[chars:], w_at + chars
+                line, start = w, w_at
             else:
-                out.append(line)
-                while len(word) > chars:
-                    out.append(word[:chars])
-                    word = word[chars:]
-                line = word
-        out.append(line)
+                out.append({'text': line, 'start': start, 'end': start + len(line)})
+                w, w_at = word, word_at
+                while len(w) > chars:
+                    out.append({'text': w[:chars], 'start': w_at, 'end': w_at + chars})
+                    w, w_at = w[chars:], w_at + chars
+                line, start = w, w_at
+            at += len(word) + 1
+        out.append({'text': line, 'start': start, 'end': start + len(line)})
+        para_start += len(para) + 1
     return out
+
+
+def wrap_text(text, chars: int) -> List[str]:
+    """Greedy word wrap identical to wrapText() in screenplayLayout.js (screen + PDF page counts must match)."""
+    return [ln['text'] for ln in wrap_lines(text, chars)]
 
 
 def block_units(block: Dict[str, Any]) -> int:
     chars, gap = BLOCK_LAYOUT.get((block.get('type') or 'Action').lower(), (60, True))
     return len(wrap_text(block.get('text'), chars)) + (1 if gap else 0)
+
+
+def _dialogue_room(blocks: List[Dict[str, Any]], index: int) -> int:
+    """Lines of the following Dialogue (plus any cue/parenthetical between) a cue must share its page with."""
+    j = index + 1
+    extra = 0
+    while j < len(blocks) and (blocks[j].get('type') or '').lower() in ('character', 'parenthetical'):
+        extra += block_units(blocks[j])
+        j += 1
+    if j >= len(blocks) or (blocks[j].get('type') or '').lower() != 'dialogue':
+        return 0
+    return extra + min(2, len(wrap_text(blocks[j].get('text'), BLOCK_LAYOUT['dialogue'][0])))
+
+
+def _script_segment(block: Dict[str, Any], b_type: str, wrapped: List[Dict[str, Any]],
+                    from_line: int, to_line: int, cue, more: bool):
+    chars, gap = BLOCK_LAYOUT.get(b_type, (60, True))
+    return {
+        'type': b_type,
+        'chars': chars,
+        'lines': [ln['text'] for ln in wrapped[from_line:to_line]],
+        'cue': cue,
+        'more': more,
+        'gap': bool(gap) and to_line >= len(wrapped),
+    }
+
+
+def paginate_script(blocks: List[Dict[str, Any]]) -> List[List[Dict[str, Any]]]:
+    """Splits blocks across pages like Final Draft; mirrors paginate() in screenplayLayout.js."""
+    pages: List[List[Dict[str, Any]]] = []
+    page: List[Dict[str, Any]] = []
+    units = 0
+    char_name = ''
+
+    for index, block in enumerate(blocks):
+        b_type = (block.get('type') or 'Action').lower()
+        text = block.get('text') or ''
+        chars, gap = BLOCK_LAYOUT.get(b_type, (60, True))
+        wrapped = wrap_lines(text, chars)
+        gap_units = 1 if gap else 0
+        keep = _dialogue_room(blocks, index) if b_type in ('character', 'parenthetical') else 0
+        splittable = b_type in ('action', 'dialogue')
+        cue = None
+        from_line = 0
+        part = 0
+        while True:
+            rest = len(wrapped) - from_line
+            cue_units = len(cue) if cue else 0
+            total = cue_units + rest + gap_units
+            if units + total + keep <= PAGE_LINES:
+                page.append(_script_segment(block, b_type, wrapped, from_line, len(wrapped), cue, False))
+                units += total
+                if b_type == 'character':
+                    char_name = text.strip()
+                break
+            # (MORE) costs a line; both halves of a split need >= 2 lines so no orphans.
+            reserve = 1 if b_type == 'dialogue' else 0
+            avail = PAGE_LINES - units - cue_units - reserve
+            split = splittable and avail >= 1 and rest > avail and (
+                units == 0 or (avail >= 2 and rest - avail >= 2))
+            if split:
+                page.append(_script_segment(block, b_type, wrapped, from_line, from_line + avail, cue, b_type == 'dialogue'))
+                units += cue_units + avail + reserve
+                pages.append(page)
+                page, units = [], 0
+                from_line += avail
+                part += 1
+                cue = wrap_text(f"{char_name} (CONT'D)", BLOCK_LAYOUT['character'][0]) if b_type == 'dialogue' else None
+                continue
+            if units == 0:
+                page.append(_script_segment(block, b_type, wrapped, from_line, len(wrapped), cue, False))
+                units += total
+                break
+            pages.append(page)
+            page, units = [], 0
+    if page:
+        pages.append(page)
+    return pages
 
 
 class _ScriptStart(Flowable):
@@ -91,6 +187,11 @@ class PDFService:
         self.styles.add(ParagraphStyle(name='ScriptDialogue', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier', leftIndent=1.0*inch, rightIndent=1.5*inch, spaceAfter=12))
         self.styles.add(ParagraphStyle(name='ScriptParenthetical', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier', leftIndent=1.6*inch, rightIndent=1.9*inch))
         self.styles.add(ParagraphStyle(name='ScriptActBreak', fontSize=12, leading=SCRIPT_LINE_PT, fontName='Courier-Bold', alignment=TA_CENTER, spaceAfter=12))
+        # A block that splits across pages: the head carries no blank line, and dialogue
+        # gets a right-aligned "(MORE)" line (dialogue box, no spaceAfter).
+        self.styles.add(ParagraphStyle(name='ScriptActionNoGap', parent=self.styles['ScriptAction'], spaceAfter=0))
+        self.styles.add(ParagraphStyle(name='ScriptDialogueNoGap', parent=self.styles['ScriptDialogue'], spaceAfter=0))
+        self.styles.add(ParagraphStyle(name='ScriptMore', parent=self.styles['ScriptDialogue'], alignment=TA_RIGHT, spaceAfter=0))
         
         # Industry Standard Title Page (Strict Courier)
         self.styles.add(ParagraphStyle(name='IndustryTitle', fontSize=12, fontName='Courier-Bold', alignment=TA_CENTER, leading=14, spaceAfter=12))
@@ -304,7 +405,6 @@ class PDFService:
             story.append(_ScriptStart(doc))
 
             if script_blocks:
-                current_units = 0
                 style_map = {
                     'slugline': 'ScriptSlug',
                     'scene heading': 'ScriptSlug',
@@ -314,29 +414,28 @@ class PDFService:
                     'parenthetical': 'ScriptParenthetical',
                     'act break': 'ScriptActBreak'
                 }
+                nogap_map = {'action': 'ScriptActionNoGap', 'dialogue': 'ScriptDialogueNoGap'}
 
-                for block in script_blocks:
-                    b_type = (block.get('type') or 'Action').lower()
-                    text = block.get('text') or ''
-                    chars, gap = BLOCK_LAYOUT.get(b_type, (60, True))
-                    lines = wrap_text(text, chars)
-                    units = len(lines) + (1 if gap else 0)
-
-                    # Same rule as the editor: break BEFORE a block that would overflow the page.
-                    # ponytail: a single block taller than a page overflows onto the next PDF page
-                    # (editor can't split blocks either); needs a split rule if 50+ line blocks matter.
-                    if current_units and current_units + units > PAGE_LINES:
+                for page_idx, page_segs in enumerate(paginate_script(script_blocks)):
+                    if page_idx:
                         story.append(PageBreak())
-                        current_units = 0
-
-                    para_style = self.styles.get(style_map.get(b_type, 'ScriptAction'))
-                    if b_type in ('slugline', 'scene heading', 'character', 'act break'):
-                        lines = [ln.upper() for ln in lines]
-                    # Explicit line breaks from the shared wrap model: page heights are exact,
-                    # so ReportLab never re-wraps and silently adds a page.
-                    para_text = '<br/>'.join(escape(ln) for ln in lines)
-                    story.append(Paragraph(para_text, para_style))
-                    current_units += units
+                    for seg in page_segs:
+                        b_type = seg['type']
+                        if seg['cue']:
+                            story.append(Paragraph('<br/>'.join(escape(ln.upper()) for ln in seg['cue']),
+                                                   self.styles['ScriptChar']))
+                        lines = seg['lines']
+                        if b_type in ('slugline', 'scene heading', 'character', 'act break'):
+                            lines = [ln.upper() for ln in lines]
+                        # Explicit line breaks from the shared wrap model: page heights are exact,
+                        # so ReportLab never re-wraps and silently adds a page.
+                        para_text = '<br/>'.join(escape(ln) for ln in lines)
+                        style_name = style_map.get(b_type, 'ScriptAction')
+                        if not seg['gap']:
+                            style_name = nogap_map.get(b_type, style_name)
+                        story.append(Paragraph(para_text, self.styles.get(style_name)))
+                        if seg['more']:
+                            story.append(Paragraph('(MORE)', self.styles['ScriptMore']))
             else:
                 story.append(Paragraph("Full script asset currently in production.", self.styles['ArcBody']))
 

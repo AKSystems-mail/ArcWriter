@@ -16,21 +16,15 @@ from reportlab.lib.units import inch
 from PIL import Image
 
 from app.services.pdf_service import (BLOCK_LAYOUT, PAGE_LINES,
-                                      PDFService, block_units, wrap_text)
+                                      PDFService, block_units, paginate_script,
+                                      wrap_lines, wrap_text)
 
 TEXT_WIDTH = 6.0
 
 
 def model_pages(blocks):
-    """Same pagination rule the editor (paginate) and the PDF renderer use."""
-    pages, cur, cap = 1, 0, PAGE_LINES
-    for b in blocks:
-        u = block_units(b)
-        if cur and cur + u > cap:
-            pages += 1
-            cur = 0
-        cur += u
-    return pages
+    """Same segmentation the editor (paginate) and the PDF renderer use."""
+    return len(paginate_script(blocks))
 
 
 class PdfScriptGeometryTest(unittest.TestCase):
@@ -137,6 +131,64 @@ class PdfScriptPaginationTest(unittest.TestCase):
             {"type": "Dialogue", "text": "Okay."},
         ] * 12
         self.assertEqual(len(self.build(blocks).pages) - 1, model_pages(blocks))
+
+
+class ScriptSplitTest(unittest.TestCase):
+    """Blocks split across pages like Final Draft: action plain, dialogue with (MORE)/(CONT'D)."""
+
+    def build(self, blocks):
+        pdf = PDFService().compile_master_deck({"title": "SPLIT"}, blocks, ["script"])
+        data = pdf.getvalue() if hasattr(pdf, "getvalue") else pdf.read()
+        return PdfReader(io.BytesIO(data))
+
+    def test_wrap_lines_offsets_slice_the_source_text(self):
+        text = "The quick brown fox jumps over the lazy dog. " * 3
+        for line in wrap_lines(text, 60):
+            self.assertEqual(text[line['start']:line['end']], line['text'])
+
+    def test_tall_action_splits_instead_of_jumping(self):
+        blocks = [{"type": "Action", "text": "\n".join(["line"] * 49)}]          # 50 units
+        blocks.append({"type": "Action", "text": " ".join(["word"] * 120)})     # 12 lines
+        pages = paginate_script(blocks)
+        self.assertEqual(len(pages), 2)
+        self.assertEqual(len(pages[0]), 2)              # the action starts on page 1
+        self.assertFalse(pages[0][1]['gap'])            # no blank line on a split head
+        self.assertEqual(len(pages[0][1]['lines']), 4)  # 50 + 4 = 54 lines: page is full
+        self.assertEqual(len(pages[1][0]['lines']), 6)
+        self.assertEqual(len(self.build(blocks).pages), 3)   # title page + 2 script pages
+
+    def test_dialogue_split_marks_more_and_contd(self):
+        blocks = [{"type": "Action", "text": "\n".join(["line"] * 48)},          # 49 units
+                  {"type": "Character", "text": "DORIS"},                        # 50
+                  {"type": "Dialogue", "text": " ".join(["talking"] * 60)}]      # 15 lines
+        pages = paginate_script(blocks)
+        self.assertTrue(pages[0][-1]['more'])
+        self.assertEqual(len(pages[0][-1]['lines']), 3)                          # 50 + 3 + (MORE) = 54
+        self.assertEqual(pages[1][0]['cue'], ["DORIS (CONT'D)"])
+        self.assertEqual(len(pages[1][0]['lines']), 12)
+        reader = self.build(blocks)
+        self.assertEqual(len(reader.pages), 3)
+        self.assertIn("(MORE)", reader.pages[1].extract_text())
+        self.assertIn("DORIS (CONT'D)", reader.pages[2].extract_text())
+
+    def test_character_cue_is_never_orphaned(self):
+        blocks = [{"type": "Action", "text": "\n".join(["line"] * 52)},          # 53 units
+                  {"type": "Character", "text": "DORIS"},
+                  {"type": "Dialogue", "text": " ".join(["talking"] * 12)}]      # 3 lines
+        pages = paginate_script(blocks)
+        self.assertEqual(len(pages[0]), 1)                     # cue moved to page 2 with its dialogue
+        self.assertEqual([s['type'] for s in pages[1]], ['character', 'dialogue'])
+        self.assertEqual(len(self.build(blocks).pages), 3)
+
+    def test_cue_and_parenthetical_stay_together(self):
+        blocks = [{"type": "Action", "text": "\n".join(["line"] * 50)},          # 51 units
+                  {"type": "Character", "text": "DORIS"},                        # 52
+                  {"type": "Parenthetical", "text": "(whispering)"},             # 53
+                  {"type": "Dialogue", "text": " ".join(["talking"] * 8)}]          # 2 lines
+        pages = paginate_script(blocks)
+        self.assertEqual(len(pages[0]), 1)                     # the cue is not left behind alone
+        self.assertEqual([s['type'] for s in pages[1]], ['character', 'parenthetical', 'dialogue'])
+        self.assertEqual(len(self.build(blocks).pages), 3)
 
 
 if __name__ == '__main__':

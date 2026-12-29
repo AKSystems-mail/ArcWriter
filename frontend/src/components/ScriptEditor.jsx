@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { ChevronRight, FileText, ArrowLeft, Save, Target, BrainCircuit, RefreshCw, History, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatLine } from '../utils/formatUtils';
@@ -51,7 +51,17 @@ const ScriptEditor = ({ universeId, projectId }) => {
   const [isMagicMenuOpen, setIsMagicMenuOpen] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
+  // Textareas are keyed by page segment ("<blockId>:<part>"), not by block: a long Action or
+  // Dialogue block splits across a page break into one textarea per page over the same text.
   const blockRefs = useRef({});
+  const caretRef = useRef(null); // { blockId, offset } restored after the block re-splits
+  const [caretTick, setCaretTick] = useState(0);
+  const pages = useMemo(() => paginate(blocks), [blocks]);
+  const placeCaret = useCallback((blockId, offset) => {
+    caretRef.current = { blockId, offset };
+    setFocusedBlockId(blockId);
+    setCaretTick(t => t + 1);
+  }, []);
   const saveTimerRef = useRef(null);
   // One-time hint: native textareas only select inside one block, so a drag that leaves the
   // block (or Cmd/Ctrl+A) teaches the rule once instead of silently doing a partial selection.
@@ -288,39 +298,80 @@ const ScriptEditor = ({ universeId, projectId }) => {
     }
   }, [loadScriptFromFirestore, projectMetadata]);
 
-  const resizeElements = useCallback((els) => {
-    els.forEach(el => { el.style.height = '0px'; });
-    const heights = els.map(el => Math.max(16, el.scrollHeight));
-    els.forEach((el, i) => { el.style.height = heights[i] + 'px'; });
+  // A textarea's scrollHeight is lines * 16px plus the font's glyph overflow (Courier Prime
+  // reports +3px). Measured heights must be a whole number of 16px lines, or every block adds
+  // its slack and a 54-line page grows past 11in in the editor while the PDF stays 11in.
+  const slackRef = useRef(null);
+  const glyphSlack = useCallback(() => {
+    if (slackRef.current === null) {
+      const probe = document.createElement('textarea');
+      probe.className = 'script-block action';
+      probe.value = 'Mg';
+      probe.style.cssText = 'position:absolute;visibility:hidden;height:0;width:576px;';
+      document.body.appendChild(probe);
+      slackRef.current = Math.max(0, probe.scrollHeight - 16);
+      probe.remove();
+    }
+    return slackRef.current;
   }, []);
 
-  const resizeBlock = useCallback((id) => {
-    const el = blockRefs.current[id];
-    if (el) resizeElements([el]);
-  }, [resizeElements]);
+  const resizeElements = useCallback((els) => {
+    const slack = glyphSlack();
+    els.forEach(el => { el.style.height = '0px'; });
+    const heights = els.map(el => Math.max(16, el.scrollHeight - slack));
+    els.forEach((el, i) => { el.style.height = heights[i] + 'px'; });
+  }, [glyphSlack]);
 
   const resizeAllBlocks = useCallback(() => {
     resizeElements(Object.values(blockRefs.current).filter(Boolean));
   }, [resizeElements]);
 
-  // Re-measure changed blocks after commit: resizeBlock() during onChange reads the
-  // pre-commit DOM, so a freshly typed line stayed clipped until the block regained focus.
-  // Blocks pushed across a page break remount with no inline height, so measure those too.
+  // Re-measure changed textareas after commit: measuring in onChange reads the pre-commit
+  // DOM, so a freshly typed line stayed clipped until the block regained focus. Every part
+  // of a changed block counts — including a part that just moved to another page.
   const prevBlocksRef = useRef([]);
   useLayoutEffect(() => {
     const prev = new Map(prevBlocksRef.current.map(b => [b.id, b]));
     prevBlocksRef.current = blocks;
-    const dirty = blocks.filter(b => {
-      const p = prev.get(b.id);
-      const el = blockRefs.current[b.id];
-      return !p || p.text !== b.text || p.type !== b.type || (el && !el.style.height);
-    }).map(b => blockRefs.current[b.id]).filter(Boolean);
+    const changed = new Set(blocks
+      .filter(b => { const p = prev.get(b.id); return !p || p.text !== b.text || p.type !== b.type; })
+      .map(b => b.id));
+    const dirty = Object.entries(blockRefs.current)
+      .filter(([key, el]) => el && (changed.has(key.slice(0, key.lastIndexOf(':'))) || !el.style.height))
+      .map(([, el]) => el);
     if (dirty.length) resizeElements(dirty);
   }, [blocks, resizeElements]);
+
+  // Restore the caret after the render that may have re-split its block. Runs after the
+  // measure effect so focus() scrolls against final heights.
+  useLayoutEffect(() => {
+    const pc = caretRef.current;
+    if (!pc) return;
+    caretRef.current = null;
+    const parts = pages.flat().filter(s => s.id === pc.blockId);
+    // Inside a part wins; then the part ending at the offset (the separator between two parts
+    // belongs to neither); then the block's last part.
+    const target = parts.find(s => pc.offset >= s.from && pc.offset < s.to)
+      || parts.find(s => pc.offset >= s.from && pc.offset <= s.to)
+      || parts[parts.length - 1];
+    const el = target && blockRefs.current[target.key];
+    if (!el) return;
+    const pos = Math.min(pc.offset - target.from, el.value.length);
+    if (document.activeElement !== el) el.focus();
+    el.setSelectionRange(pos, pos);
+  }, [pages, caretTick]);
 
   useEffect(() => {
     window.addEventListener('resize', resizeAllBlocks);
     return () => window.removeEventListener('resize', resizeAllBlocks);
+  }, [resizeAllBlocks]);
+
+  // The webfont changes the glyph slack, so re-measure once fonts are in.
+  useEffect(() => {
+    document.fonts?.ready.then(() => {
+      slackRef.current = null;
+      resizeAllBlocks();
+    });
   }, [resizeAllBlocks]);
 
   useEffect(() => {
@@ -353,28 +404,26 @@ const ScriptEditor = ({ universeId, projectId }) => {
     setIsSaved(false);
   };
 
-  const handleTextChange = (id, text, type) => {
-    const el = blockRefs.current[id];
-    const selStart = el?.selectionStart ?? text.length;
-    const selEnd = el?.selectionEnd ?? text.length;
-    const { text: formattedText } = formatLine(type, text);
-    updateBlock(id, { text: formattedText });
-    requestAnimationFrame(() => {
-      if (blockRefs.current[id]) {
-        blockRefs.current[id].setSelectionRange(selStart, selEnd);
-      }
-    });
+  // `value` is the text of one page segment of the block; the rest of block.text
+  // (an earlier or later page's part) is untouched.
+  const handleTextChange = (seg, value) => {
+    const el = blockRefs.current[seg.key];
+    const caret = (el?.selectionStart ?? value.length) + seg.from;
+    const text = seg.text.slice(0, seg.from) + value + seg.text.slice(seg.to);
+    const { text: formattedText } = formatLine(seg.type, text);
+    updateBlock(seg.id, { text: formattedText });
+    placeCaret(seg.id, caret);
 
-    if (type === 'Character' || type === 'Scene Heading') {
-      const query = text.toUpperCase();
+    if (seg.type === 'Character' || seg.type === 'Scene Heading') {
+      const query = value.toUpperCase();
       let matches = [];
-      if (type === 'Character') {
+      if (seg.type === 'Character') {
         matches = universeCharacters
           .map(c => c.name.toUpperCase())
           .filter(name => name.startsWith(query) && query.length > 0);
       } else {
         matches = Array.from(new Set(blocks
-          .filter(b => b.type === 'Scene Heading' && b.id !== id)
+          .filter(b => b.type === 'Scene Heading' && b.id !== seg.id)
           .map(b => b.text.toUpperCase())))
           .filter(loc => loc.startsWith(query) && query.length > 0);
       }
@@ -393,7 +442,9 @@ const ScriptEditor = ({ universeId, projectId }) => {
     }
   };
 
-  const handleKeyDown = (e, index) => {
+  const handleKeyDown = (e, seg) => {
+    const index = seg.index;
+    const block = blocks[index];
     if (showAutocomplete) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -418,70 +469,55 @@ const ScriptEditor = ({ universeId, projectId }) => {
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      const currentBlock = blocks[index];
       let nextType = 'Action';
-      if (currentBlock.type === 'Scene Heading') nextType = 'Action';
-      if (currentBlock.type === 'Character') nextType = 'Dialogue';
-      if (currentBlock.type === 'Dialogue') nextType = 'Character';
-      if (currentBlock.type === 'Parenthetical') nextType = 'Dialogue';
+      if (block.type === 'Scene Heading') nextType = 'Action';
+      if (block.type === 'Character') nextType = 'Dialogue';
+      if (block.type === 'Dialogue') nextType = 'Character';
+      if (block.type === 'Parenthetical') nextType = 'Dialogue';
 
       const newBlock = { id: generateId(), type: nextType, text: '' };
       const newBlocks = [...blocks];
       newBlocks.splice(index + 1, 0, newBlock);
       setBlocks(newBlocks);
       setIsSaved(false);
-      setTimeout(() => {
-        if (blockRefs.current[newBlock.id]) blockRefs.current[newBlock.id].focus();
-      }, 0);
+      placeCaret(newBlock.id, 0);
     }
     if ((e.metaKey || e.ctrlKey) && e.code === 'KeyA' && blocks.length > 1) offerBlockHint();
 
-    if (e.key === 'Backspace' && blocks[index].text !== '' && e.target.selectionStart === 0 && e.target.selectionEnd === 0 && index > 0) {
+    const atStart = e.target.selectionStart === 0 && e.target.selectionEnd === 0;
+    // Top of a continuation textarea: hop to the end of the part above it, no edit.
+    if (e.key === 'Backspace' && atStart && seg.from > 0) {
+      e.preventDefault();
+      placeCaret(seg.id, seg.from - 1);
+      return;
+    }
+    if (e.key === 'Backspace' && atStart && block.text !== '' && index > 0) {
       e.preventDefault();
       const prevBlock = blocks[index - 1];
-      const currentBlock = blocks[index];
       const newBlocks = blocks.map((b, i) => {
         if (i === index - 1) {
-          return { ...b, text: b.text + currentBlock.text };
+          return { ...b, text: b.text + block.text };
         }
         return b;
       }).filter((b, i) => i !== index);
       setBlocks(newBlocks);
       setIsSaved(false);
-      setTimeout(() => {
-        if (blockRefs.current[prevBlock.id]) {
-          blockRefs.current[prevBlock.id].focus();
-          const cursorPos = prevBlock.text.length;
-          blockRefs.current[prevBlock.id].setSelectionRange(cursorPos, cursorPos);
-        }
-      }, 0);
+      placeCaret(prevBlock.id, prevBlock.text.length);
     }
-    if (e.key === 'Backspace' && blocks[index].text === '' && blocks.length > 1) {
+    if (e.key === 'Backspace' && block.text === '' && blocks.length > 1) {
       e.preventDefault();
-      const newBlocks = blocks.filter(b => b.id !== blocks[index].id);
+      const newBlocks = blocks.filter(b => b.id !== block.id);
       setBlocks(newBlocks);
       setIsSaved(false);
-      setTimeout(() => {
-        const targetId = index > 0 ? blocks[index - 1].id : newBlocks[0].id;
-        if (targetId && blockRefs.current[targetId]) {
-          blockRefs.current[targetId].focus();
-          const length = blockRefs.current[targetId].value.length;
-          blockRefs.current[targetId].setSelectionRange(length, length);
-        }
-      }, 0);
+      const target = index > 0 ? blocks[index - 1] : newBlocks[0];
+      placeCaret(target.id, target.text.length);
     }
-    if (e.key === 'Delete' && blocks[index].text === '' && blocks.length > 1) {
+    if (e.key === 'Delete' && block.text === '' && blocks.length > 1) {
       e.preventDefault();
-      const nextBlockId = blocks[index + 1]?.id;
-      const newBlocks = blocks.filter(b => b.id !== blocks[index].id);
-      setBlocks(newBlocks);
+      const target = blocks[index + 1] || blocks[index - 1];
+      setBlocks(blocks.filter(b => b.id !== block.id));
       setIsSaved(false);
-      setTimeout(() => {
-        const targetId = nextBlockId || newBlocks[newBlocks.length - 1].id;
-        if (targetId && blockRefs.current[targetId]) {
-          blockRefs.current[targetId].focus();
-        }
-      }, 0);
+      placeCaret(target.id, 0);
     }
   };
 
@@ -495,7 +531,6 @@ const ScriptEditor = ({ universeId, projectId }) => {
         return b;
       }));
       setIsSaved(false);
-      setTimeout(() => resizeBlock(focusedBlockId), 0);
     }
   };
 
@@ -731,33 +766,36 @@ const ScriptEditor = ({ universeId, projectId }) => {
   }, [blocks, focusedBlockId, isSaved, saveScriptToFirestore, universeId, projectId]);
 
   const renderPages = () => {
-    const pages = paginate(blocks);
-    return pages.map((pageBlocks, pageIndex) => (
+    return pages.map((segments, pageIndex) => (
       <div key={pageIndex} className="script-page relative mb-8 shadow-2xl border-b-2 border-dashed border-gray-200">
         {pageIndex > 0 && (
           <div className="absolute top-[0.5in] right-[1in] text-black/20 text-xs font-mono select-none">{pageIndex + 1}.</div>
         )}
-        {pageBlocks.map((block) => {
-          const { className } = formatLine(block.type, block.text);
-          const isActBreak = block.type === 'Act Break';
-          
+        {segments.map((seg) => {
+          const { className } = formatLine(seg.type, seg.text);
+          const isActBreak = seg.type === 'Act Break';
+          const firstPart = seg.from === 0;
+
           return (
-            <div key={block.id} className="relative group/block">
+            <div key={seg.key} className="relative group/block">
+              {seg.cue && seg.cue.map((line, i) => (
+                <div key={i} className="script-synth character select-none">{line.toUpperCase()}</div>
+              ))}
               <textarea
-                ref={el => blockRefs.current[block.id] = el}
-                value={block.text}
-                onChange={(e) => handleTextChange(block.id, e.target.value, block.type)}
-                onKeyDown={(e) => handleKeyDown(e, block.index)}
+                ref={el => { blockRefs.current[seg.key] = el; }}
+                value={seg.value}
+                onChange={(e) => handleTextChange(seg, e.target.value)}
+                onKeyDown={(e) => handleKeyDown(e, seg)}
                 onMouseDown={(e) => { dragRef.current = { el: e.currentTarget }; }}
                 onFocus={() => {
-                  setFocusedBlockId(block.id);
+                  setFocusedBlockId(seg.id);
                   setShowAutocomplete(false);
-                  resizeBlock(block.id);
                 }}
-                className={`${className} ${isActBreak ? 'text-center font-bold' : ''} script-block resize-none overflow-hidden bg-transparent focus:outline-none focus:bg-arc-teal/[0.03] transition-colors`}
-                placeholder={block.type === 'Scene Heading' ? 'INT. LOCATION - TIME' : isActBreak ? 'END OF ACT ONE' : ''}
+                className={`${className} ${isActBreak ? 'text-center font-bold' : ''} ${seg.gap ? '' : 'script-nogap'} script-block resize-none overflow-hidden bg-transparent focus:outline-none focus:bg-arc-teal/[0.03] transition-colors`}
+                placeholder={!firstPart ? '' : seg.type === 'Scene Heading' ? 'INT. LOCATION - TIME' : isActBreak ? 'END OF ACT ONE' : ''}
               />
-              {showAutocomplete && focusedBlockId === block.id && (
+              {seg.more && <div className="script-synth dialogue script-more select-none">(MORE)</div>}
+              {showAutocomplete && focusedBlockId === seg.id && (
                 <div className="absolute left-0 top-full z-[100] w-64 bg-gray-900 border border-arc-teal rounded-lg shadow-2xl overflow-hidden animate-fade-in">
                   {autocompleteSuggestions.map((s, idx) => (
                     <button
