@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { ChevronRight, FileText, ArrowLeft, Save, Target, BrainCircuit, RefreshCw, History, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatLine } from '../utils/formatUtils';
@@ -288,23 +288,35 @@ const ScriptEditor = ({ universeId, projectId }) => {
     }
   }, [loadScriptFromFirestore, projectMetadata]);
 
-  const resizeBlock = useCallback((id) => {
-    const el = blockRefs.current[id];
-    if (el) {
-      el.style.height = '0px'; 
-      const newHeight = Math.max(16, el.scrollHeight);
-      el.style.height = newHeight + 'px';
-    }
+  const resizeElements = useCallback((els) => {
+    els.forEach(el => { el.style.height = '0px'; });
+    const heights = els.map(el => Math.max(16, el.scrollHeight));
+    els.forEach((el, i) => { el.style.height = heights[i] + 'px'; });
   }, []);
 
-  const resizeAllBlocks = useCallback(() => {
-    Object.keys(blockRefs.current).forEach(id => resizeBlock(id));
-  }, [resizeBlock]);
+  const resizeBlock = useCallback((id) => {
+    const el = blockRefs.current[id];
+    if (el) resizeElements([el]);
+  }, [resizeElements]);
 
-  useEffect(() => {
-    const timer = setTimeout(resizeAllBlocks, 50);
-    return () => clearTimeout(timer);
-  }, [resizeAllBlocks]);
+  const resizeAllBlocks = useCallback(() => {
+    resizeElements(Object.values(blockRefs.current).filter(Boolean));
+  }, [resizeElements]);
+
+  // Re-measure changed blocks after commit: resizeBlock() during onChange reads the
+  // pre-commit DOM, so a freshly typed line stayed clipped until the block regained focus.
+  // Blocks pushed across a page break remount with no inline height, so measure those too.
+  const prevBlocksRef = useRef([]);
+  useLayoutEffect(() => {
+    const prev = new Map(prevBlocksRef.current.map(b => [b.id, b]));
+    prevBlocksRef.current = blocks;
+    const dirty = blocks.filter(b => {
+      const p = prev.get(b.id);
+      const el = blockRefs.current[b.id];
+      return !p || p.text !== b.text || p.type !== b.type || (el && !el.style.height);
+    }).map(b => blockRefs.current[b.id]).filter(Boolean);
+    if (dirty.length) resizeElements(dirty);
+  }, [blocks, resizeElements]);
 
   useEffect(() => {
     window.addEventListener('resize', resizeAllBlocks);
@@ -347,7 +359,6 @@ const ScriptEditor = ({ universeId, projectId }) => {
     const selEnd = el?.selectionEnd ?? text.length;
     const { text: formattedText } = formatLine(type, text);
     updateBlock(id, { text: formattedText });
-    resizeBlock(id);
     requestAnimationFrame(() => {
       if (blockRefs.current[id]) {
         blockRefs.current[id].setSelectionRange(selStart, selEnd);
@@ -725,12 +736,6 @@ const ScriptEditor = ({ universeId, projectId }) => {
       <div key={pageIndex} className="script-page relative mb-8 shadow-2xl border-b-2 border-dashed border-gray-200">
         {pageIndex > 0 && (
           <div className="absolute top-[0.5in] right-[1in] text-black/20 text-xs font-mono select-none">{pageIndex + 1}.</div>
-        )}
-        {pageIndex === 0 && (
-          <div className="h-[72pt] overflow-hidden select-none font-sans" aria-hidden="true">
-            <div className="text-[10pt] font-bold uppercase tracking-[0.2em] text-gray-500">Production Asset</div>
-            <div className="text-[22pt] font-bold leading-[26pt] text-black">The Screenplay</div>
-          </div>
         )}
         {pageBlocks.map((block) => {
           const { className } = formatLine(block.type, block.text);

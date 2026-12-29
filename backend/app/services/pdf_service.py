@@ -20,10 +20,6 @@ logger = logging.getLogger(__name__)
 # 1.0in top / 1.0in bottom margins, Courier 12pt, 6 lines per inch (= 12pt line pitch).
 SCRIPT_LINE_PT = 12
 PAGE_LINES = 54  # 9in of text (11in - 1in - 1in) / 12pt line pitch
-# The PDF script page 1 starts with "PRODUCTION ASSET" + "The Screenplay" (with its
-# spaceAfter) + 0.2in spacer = 66.4pt, so page 1 holds 6 fewer lines. The editor
-# draws the same heading and reserves the same 6 lines.
-FIRST_PAGE_LINES = 48
 # block type -> (characters per line, blank 12pt line after the block)
 BLOCK_LAYOUT = {
     'scene heading': (60, True),   # 6.0in column = 60 chars
@@ -306,13 +302,9 @@ class PDFService:
         # --- PAGE 4+: THE SCRIPT ---
         if 'script' in include_sections:
             story.append(_ScriptStart(doc))
-            story.append(Paragraph("PRODUCTION ASSET", self.styles['ArcSubHeading']))
-            story.append(Paragraph("The Screenplay", self.styles['ArcHeading']))
-            story.append(Spacer(1, 0.2*inch))
 
             if script_blocks:
                 current_units = 0
-                capacity = FIRST_PAGE_LINES
                 style_map = {
                     'slugline': 'ScriptSlug',
                     'scene heading': 'ScriptSlug',
@@ -333,10 +325,9 @@ class PDFService:
                     # Same rule as the editor: break BEFORE a block that would overflow the page.
                     # ponytail: a single block taller than a page overflows onto the next PDF page
                     # (editor can't split blocks either); needs a split rule if 50+ line blocks matter.
-                    if current_units and current_units + units > capacity:
+                    if current_units and current_units + units > PAGE_LINES:
                         story.append(PageBreak())
                         current_units = 0
-                        capacity = PAGE_LINES
 
                     para_style = self.styles.get(style_map.get(b_type, 'ScriptAction'))
                     if b_type in ('slugline', 'scene heading', 'character', 'act break'):

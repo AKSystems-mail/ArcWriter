@@ -15,22 +15,20 @@ from pypdf import PdfReader
 from reportlab.lib.units import inch
 from PIL import Image
 
-from app.services.pdf_service import (BLOCK_LAYOUT, FIRST_PAGE_LINES, PAGE_LINES,
+from app.services.pdf_service import (BLOCK_LAYOUT, PAGE_LINES,
                                       PDFService, block_units, wrap_text)
 
 TEXT_WIDTH = 6.0
-FIRST_SCRIPT_PAGE = 48  # PDF page 1 also carries the "PRODUCTION ASSET / The Screenplay" heading
 
 
 def model_pages(blocks):
     """Same pagination rule the editor (paginate) and the PDF renderer use."""
-    pages, cur, cap = 1, 0, FIRST_PAGE_LINES
+    pages, cur, cap = 1, 0, PAGE_LINES
     for b in blocks:
         u = block_units(b)
         if cur and cur + u > cap:
             pages += 1
             cur = 0
-            cap = PAGE_LINES
         cur += u
     return pages
 
@@ -87,14 +85,14 @@ class PdfScriptPaginationTest(unittest.TestCase):
 
     def test_ten_editor_pages_make_ten_pdf_script_pages(self):
         # Action blocks with newlines give exact line counts: units = lines + 1 blank line.
-        blocks = [{"type": "Action", "text": "\n".join(["line"] * 47)}]            # 48 units: fills page 1
+        blocks = [{"type": "Action", "text": "\n".join(["line"] * 53)}]            # 54 units: fills page 1
         blocks += [{"type": "Action", "text": "\n".join(["line"] * 53)}] * 9        # 54 units each: exact pages
         self.assertEqual(model_pages(blocks), 10)
         reader = self.build(blocks)
         self.assertEqual(len(reader.pages), 11)                                    # title page + 10 script pages
 
     def test_page_numbers_start_on_script_page_two(self):
-        blocks = [{"type": "Action", "text": "\n".join(["line"] * 47)}] + \
+        blocks = [{"type": "Action", "text": "\n".join(["line"] * 53)}] + \
                  [{"type": "Action", "text": "\n".join(["line"] * 53)}] * 2
         reader = self.build(blocks)
         script_pages = [p.extract_text() for p in reader.pages[1:]]

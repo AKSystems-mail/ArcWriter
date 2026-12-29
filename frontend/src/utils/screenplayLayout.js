@@ -2,7 +2,6 @@
 // Industry standard (Final Draft / WriterSolo): US Letter, 1.5in left / 1.0in right / 1.0in top /
 // 1.0in bottom margins, Courier 12pt, 6 lines per inch (12pt line pitch).
 export const PAGE_LINES = 54; // 9in text area / 12pt line pitch
-export const FIRST_PAGE_LINES = 48; // page 1 carries the "PRODUCTION ASSET / The Screenplay" heading (6 lines)
 
 // block type -> [characters per line, blank 12pt line after]
 export const BLOCK_LAYOUT = {
@@ -46,14 +45,12 @@ export function paginate(blocks) {
   const pages = [];
   let page = [];
   let units = 0;
-  let capacity = FIRST_PAGE_LINES;
   blocks.forEach((block, index) => {
     const u = blockUnits(block);
-    if (units && units + u > capacity) {
+    if (units && units + u > PAGE_LINES) {
       pages.push(page);
       page = [];
       units = 0;
-      capacity = PAGE_LINES;
     }
     page.push({ ...block, index });
     units += u;
