@@ -2,7 +2,7 @@
 // Industry standard (Final Draft / WriterSolo): US Letter, 1.5in left / 1.0in right / 1.0in top /
 // 1.0in bottom margins, Courier 12pt, 6 lines per inch (12pt line pitch).
 export const PAGE_LINES = 54; // 9in text area / 12pt line pitch
-export const FIRST_PAGE_LINES = 48; // PDF page 1 carries the "PRODUCTION ASSET / The Screenplay" heading
+export const FIRST_PAGE_LINES = 48; // page 1 carries the "PRODUCTION ASSET / The Screenplay" heading (6 lines)
 
 // block type -> [characters per line, blank 12pt line after]
 export const BLOCK_LAYOUT = {

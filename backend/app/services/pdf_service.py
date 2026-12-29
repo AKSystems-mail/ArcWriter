@@ -20,9 +20,9 @@ logger = logging.getLogger(__name__)
 # 1.0in top / 1.0in bottom margins, Courier 12pt, 6 lines per inch (= 12pt line pitch).
 SCRIPT_LINE_PT = 12
 PAGE_LINES = 54  # 9in of text (11in - 1in - 1in) / 12pt line pitch
-# The PDF script section starts with "PRODUCTION ASSET" + "The Screenplay" (with its
-# spaceAfter) + 0.2in spacer = 66.4pt, so page 1 holds 6 fewer lines. The editor uses
-# the same capacity so both paginate at the same block.
+# The PDF script page 1 starts with "PRODUCTION ASSET" + "The Screenplay" (with its
+# spaceAfter) + 0.2in spacer = 66.4pt, so page 1 holds 6 fewer lines. The editor
+# draws the same heading and reserves the same 6 lines.
 FIRST_PAGE_LINES = 48
 # block type -> (characters per line, blank 12pt line after the block)
 BLOCK_LAYOUT = {

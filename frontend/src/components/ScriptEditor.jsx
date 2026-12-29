@@ -726,6 +726,12 @@ const ScriptEditor = ({ universeId, projectId }) => {
         {pageIndex > 0 && (
           <div className="absolute top-[0.5in] right-[1in] text-black/20 text-xs font-mono select-none">{pageIndex + 1}.</div>
         )}
+        {pageIndex === 0 && (
+          <div className="h-[72pt] overflow-hidden select-none font-sans" aria-hidden="true">
+            <div className="text-[10pt] font-bold uppercase tracking-[0.2em] text-gray-500">Production Asset</div>
+            <div className="text-[22pt] font-bold leading-[26pt] text-black">The Screenplay</div>
+          </div>
+        )}
         {pageBlocks.map((block) => {
           const { className } = formatLine(block.type, block.text);
           const isActBreak = block.type === 'Act Break';
