@@ -33,6 +33,15 @@ def token():
     t = os.environ.get("FIREBASE_ACCESS_TOKEN")
     if t:
         return t.strip()
+    cred_file = os.environ.get("FIREBASE_SERVICE_ACCOUNT_FILE")
+    if cred_file:
+        # Workflow path: mint a token from the service-account key (needs google-auth; see demo-snapshot.yml).
+        from google.auth.transport.requests import Request
+        from google.oauth2 import service_account
+        creds = service_account.Credentials.from_service_account_file(
+            cred_file, scopes=["https://www.googleapis.com/auth/datastore"])
+        creds.refresh(Request())
+        return creds.token
     return subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
 
 

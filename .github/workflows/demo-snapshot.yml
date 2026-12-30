@@ -19,14 +19,15 @@ jobs:
         id: auth
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          token_format: access_token
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Refresh snapshot.json
         env:
-          FIREBASE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: python scripts/demo_snapshot.py
+          FIREBASE_SERVICE_ACCOUNT_FILE: ${{ steps.auth.outputs.credentials_file_path }}
+        run: |
+          pip install -q google-auth
+          python scripts/demo_snapshot.py
       - name: Commit if changed
         run: |
           if git diff --quiet frontend/src/demo/snapshot.json; then
