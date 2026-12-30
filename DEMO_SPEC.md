@@ -6,60 +6,32 @@ Status: **draft for review** · Dec 2026
 
 - `/demo` on the main site. "Try the demo" CTA on the landing page. DEMO banner at the top of every demo screen.
 - **Pre-baked fixtures only.** No backend calls, no LLM, no Firestore writes. Nothing a visitor types leaves the browser; reload resets to the seed.
-- **Fresh sample project**, a contained dramedy short: **Closing Time**. Poster supplied by Akil.
+- **Sample project = living snapshot** of a real ArcWriter project, **The Art of Being Invisible** (Akil's own demo screenplay). Snapshot refreshed once a day; he keeps writing in the real project.
 - **Tour → sandbox.** Seven-step guided tour, then the overlay drops and the same project is fully editable in memory.
 - No sign-in. Billing / Upgrade hidden. `Skip tour` available from step 1.
 - Tour seen is remembered per browser (localStorage); revisits land in sandbox mode. Banner has `Replay tour` and `Reset demo`.
 
-## 1. Sample film — "Closing Time"
+## 1. Sample project — "The Art of Being Invisible" (living snapshot)
 
-**Format:** short film, 12 pages · **Genre:** dramedy
+The demo shows a **snapshot of a real, active project** working in Akil's account (`universes/universe_395edc76/projects/project_1dba5371`). He keeps writing in the real project as usual; the demo is a one-way copy refreshed once a day. A visitor in a month sees more of the screenplay than a visitor today, and their edits never leave the browser.
 
-**Logline:** On the last night before she sells her late mother's diner, a control-freak restaurant consultant finds her regulars — and one very stubborn cook — have locked the door and refuse to let the place close quietly.
+**Current state** (Dec 30): 3 pages · 2 scenes · 29 blocks · 6 characters · genre "Biographical Crime Thriller with Heist & Comedy Elements" · vibe `noir`.
 
-**Synopsis:** Marissa Brandt fixes failing restaurants for a living; she hasn't stood inside her mother's diner in nine years. The sale closes Monday, the buyer wants the lot vacant. But Otis the cook, Daisy the waitress, and Walter in the corner booth have other paperwork in mind: a "last service" that turns into one more shift, one more breakfast, and one more chance to decide what this place is actually for.
+**Heartbeat** — `.github/workflows/demo-snapshot.yml`, `cron: '0 7 * * *'` (07:00 UTC) + `workflow_dispatch`:
 
-**Characters**
+- `scripts/demo_snapshot.py` (stdlib only, Firebase service-account secret — same one Error Watch uses) reads through Firestore REST:
+  - the whole project doc: `title`, `logline`, `synopsis`, `genre`, `vibe`, `mode`, `persona`, `registration`, `bible_content`, `source_material`, `beat_sheet`, `beat_sheet_data`, `characters`, `poster_url`, `teaser_url`, `created_at`, `insights`
+  - `script/content` (`blocks`) and `script/snapshots/*` (version history cards)
+  - every `share_links` doc with `project_id == project_1dba5371`, with its `events` subcollection → pitch tracker + open analytics
+- writes `frontend/src/demo/snapshot.json` `{ snapshot_at, project, blocks, snapshots, shares }`, **commits only if it changed**; the push triggers the normal `ci.yml` deploy.
+- Left out on purpose: credit / billing data (the demo user is a fixture: `subscription_status: 'active'`, high credits), the owner's account doc, and every other project.
+- Pitch tracker, share links and analytics **are** included (they are demo content), matching the shot the dashboard's pitch screen renders.
 
-| Name | Role | Description |
-|---|---|---|
-| Marissa Brandt (41) | Protagonist | Restaurant turnaround consultant in a pressed blazer. Fixes other people's kitchens; can't sit still in this one. |
-| Otis Freeman (68) | Mentor / cook | Thirty-one years at the griddle. Communicates in grunts and perfect pancakes; knows the menu is a love letter. |
-| Daisy Quintero (19) | B-story / sidekick | Waitress, two semesters from a hospitality degree, loan application for the diner in her backpack. |
-| Walter Boyd (74) | Greek chorus | Retired English teacher in the corner booth. Orders the Blue Plate, rewrites the same sentence in a notebook every night. |
+**Assets** — `posters/`, `character_anchors/`, `teasers/` are already public-read in `storage.rules`, so the snapshot keeps the doc's URLs; nothing is committed.
 
-**Beat sheet — Save the Cat, 15 beats** (`beat_sheet_data` keys = snake_case names, per `BeatSheetForm.getBeatValue`)
+**Pages in the copy are computed, not written** — the tour reads the title and `paginate(blocks).length` from the snapshot, so "a 3-page biopic thriller" becomes "a 10-page…" with no copy edit.
 
-1. `opening_image` — 11:58pm. Marissa stacks chairs; three regulars won't leave.
-2. `theme_stated` — Walter: "Some things don't close. They get handed over."
-3. `set_up` — Sale paper in her bag. Buyer wants the lot vacant Monday. The diner is a hole between two consulting gigs.
-4. `catalyst` — Otis locks the door from the inside and hands her an apron: the regulars have planned a "last breakfast" that is, technically, a protest.
-5. `debate` — She should call the buyer. She makes coffee instead.
-6. `break_into_two` — She ties the apron: "One shift."
-7. `b_story` — Daisy shows her the loan application for the diner.
-8. `fun_and_games` — The last service: consultant runs the floor, regulars run her; broken griddle, smuggled toaster, one table at a time.
-9. `midpoint` — The buyer calls; she lies — "still operational." For one shift, the diner works again.
-10. `bad_guys_close_in` — The griddle dies mid-service. Otis admits he burned a batch on purpose this morning: first time in 31 years. He's forgetting.
-11. `all_is_lost` — Walter's Blue Plate comes out wrong for the first time. He leaves his notebook: it's all about the diner.
-12. `dark_night_of_the_soul` — Marissa reads it in the corner booth. Daisy says she wants to buy the place but can't.
-13. `break_into_three` — Marissa writes a lease-to-own plan to Daisy on the back of a menu and calls the buyer back.
-14. `finale` — The sale is pulled. Otis flips one more pancake; Daisy takes the keys; Walter gets his plate the right way.
-15. `final_image` — One month later, 11:58pm. OPEN sign lit. Marissa, in a blazer, waiting tables "just through the weekend."
-
-**Pre-baked coverage** (stored at `projects/{id}.insights`)
-
-- `logic_score`: `84` (a number; the panel labels it "Rationality Score")
-- `scene_dynamics`: `{ tension_curve: [...14 numbers 0–10, one per scene: 2,3,2,6,4,3,5,7,8,9,7,4,8,6], milestones: [{ index, label }, ...] }` — object shape, not a bare array (`StoryInsights` reads `dynamics.tension_curve`)
-- `macro_audit_result`: `{ structural_integrity_score, plothole_warnings: [...], full_audit_report }` — strengths: Otis's turn, Walter's notebook; weakness: the midpoint lie's stakes
-- `hook_scan_result`: `{ velocity_curve: [...], hook_milestones: [...], gatekeeper_verdict: 'READ', pillar_scores: { theme, motivation, tone, catalyst }, detailed_audit }`
-- `ai_feedback_messages`: 3–4 short scene notes for the Audit Log
-- The same objects are what `demoApi` returns for `/api/critique`, `/api/script/hook_scan`, `/api/script/macro_audit` if a visitor clicks "Initialize Diagnostic" again.
-
-**Pitch copy** — tagline: "One last shift. One stubborn table." · Comps: *The Bear* meets *Steel Magnolias*.
-
-**Pitch shares** (fixtures for `/api/share/list/default/closing-time`): three entries — Atlanta Film Festival (viewed, 14 opens), Palm Springs ShortFest (link sent), Austin Film Festival (not yet opened).
-
-**Poster** — `/demo/closing-time-poster.png`, 2:3 portrait, 1024×1536 PNG, same plate as the project's `poster_url`.
+**AI buttons — active, answering from the snapshot.** Every analysis button stays clickable; `demoApi` answers `/api/critique`, `/api/script/hook_scan`, `/api/script/macro_audit`, `/api/script/generate_starter` from the snapshot's saved `insights` (`logic_score`, `scene_dynamics`, `ai_feedback_messages`, plus `macro_audit_result` / `hook_scan_result` when the project doc has them) after a ~1.2 s delay, so it reads as a run. Nothing is generated; if the live project has not run a given analysis, the panel stays empty exactly as it does in the real app — run it once in ArcWriter and the next heartbeat carries it.
 
 ## 2. How it works
 
@@ -85,11 +57,13 @@ Pages import Firestore *functions* directly (`import { doc, onSnapshot } from 'f
 
 ### Fixtures
 
-`frontend/src/demo/fixtures.js` exports the tree:
+`frontend/src/demo/fixtures.js` builds the tree from `frontend/src/demo/snapshot.json` (the generated file above; never hand-edited):
 
-- `users/demo-user` — displayName "Demo Writer", `subscription_status: 'active'`, `studio_credits: 9999`
-- `universes/default/projects/closing-time` — ids chosen to match the app's own fallbacks (`Architect` falls back to universe `default_universe`, `ScriptEditorPage` to `default`) — **and** the shim resolves any `universes/*/projects/*` path or projects query to this one project, so a reload that loses router state still lands on the same data. Fields: owner_id `demo-user`, `universe_id: 'default'`, title "Closing Time", genre `Dramedy`, `format: 'movie'`, `status: 'active'`, `created_at: { seconds: <fixed epoch> }` (Dashboard reads `created_at.seconds`), `poster_url: '/demo/closing-time-poster.png'`, `logline`, `synopsis`, `beat_sheet_data` (15 keys above), `characters` (4, shape `{name, role, description, archetype}`), `source_material`/`bible_content` (the world-bible text with continuity anchors), `insights` (above).
-- `.../projects/closing-time/script/content` — `{ blocks: [...] }`, ~110 blocks: opening scene through Final Image in the editor's own element types: `Scene Heading`, `Action`, `Character`, `Dialogue`, `Parenthetical`, `Transition` (strings exactly as `ScriptEditor` emits them).
+- `users/demo-user` — displayName "Demo Writer", `subscription_status: 'active'`, `studio_credits: 9999` (hardcoded; billing stays out of the snapshot)
+- `universes/universe_395edc76/projects/project_1dba5371` — the snapshot's `project` fields, with `owner_id` rewritten to `demo-user` and `status: 'active'`; `created_at` kept as `{seconds}`. **The shim resolves any `universes/*/projects/*` path or projects query to this one project**, so a reload that loses router state, or the app's `default` / `default_universe` fallbacks, still land on the same data.
+- `.../project_1dba5371/script/content` — `{ blocks: snapshot.blocks }` (element types exactly as `ScriptEditor` emits them)
+- `.../project_1dba5371/script/snapshots/*` — `snapshot.snapshots`
+- root `share_links/*` — `snapshot.shares` (docs + their `events` subcollection), so the pitch tracker and open analytics render as they do for the real account
 
 ### Tour
 
@@ -97,25 +71,25 @@ Pages import Firestore *functions* directly (`import { doc, onSnapshot } from 'f
 
 | # | Route | Target | Copy |
 |---|---|---|---|
-| 1 | `/demo` | first project card | "Every film starts here. This is Closing Time, a 12-page dramedy — script, beats, cast and pitch already attached." |
-| 2 | `/project/closing-time/beat-sheet` (what Dashboard's Blueprint link opens) | beat sheet section | "The Architect maps your story onto the 15 Save the Cat beats. Every field is editable — open any beat." |
-| 3 | `/project/closing-time/editor` | editor pane | "The script editor. Formatting is automatic; elements snap as you type." |
+| 1 | `/demo` | first project card | "Every film starts here. This is *{title}*, a {pages}-page {genre} — script, beats, cast and pitch already attached." |
+| 2 | `/project/project_1dba5371/beat-sheet` (what Dashboard's Blueprint link opens) | beat sheet section | "The Architect maps your story onto the 15 Save the Cat beats. Every field is editable — open any beat." |
+| 3 | `/project/project_1dba5371/editor` | editor pane | "The script editor. Formatting is automatic; elements snap as you type." |
 | 4 | same page | Story Insights sidebar (open by default, `scene` tab) | "Coverage while you write. The Rationality Score and the Emotional Rhythm curve live here; Structural Audit and Hook Scan are their own tabs." |
-| 5 | `/project/closing-time/beat-sheet` (scrolled) | characters section | "Your cast lives with the project, so continuity stays in the room." |
+| 5 | `/project/project_1dba5371/beat-sheet` (scrolled) | characters section | "Your cast lives with the project, so continuity stays in the room." |
 | 6 | `/pitchdeck` for the gallery, then back to beat-sheet → pitch tracker | gallery, then tracker | "Package the pitch — ideas, synopsis, key art — then track every share and who opened it." |
 | 7 | `/demo` | no spotlight | "That's the tour. It's all yours: edit anything. Nothing here is saved — hit Reset demo to start clean." |
 
-Behavior: step change calls `navigate(route, { state: { project_id: 'closing-time', universe_id: 'default' } })` (and scroll for same-page targets), waits for the selector (poll, max 2 s), spots it. Last step's button reads **Try it yourself** → hides overlay, sets `aw_demo_tour_done = 1`, lands on `/demo`. If that flag is set on load, tour is skipped. Fonts/colors: existing theme tokens (`arc-teal`, `obsidian-black`).
+Behavior: step change calls `navigate(route, { state: { project_id: 'project_1dba5371', universe_id: 'universe_395edc76' } })` (and scroll for same-page targets), waits for the selector (poll, max 2 s), spots it. Last step's button reads **Try it yourself** → hides overlay, sets `aw_demo_tour_done = 1`, lands on `/demo`. If that flag is set on load, tour is skipped. Fonts/colors: existing theme tokens (`arc-teal`, `obsidian-black`).
 
 ### Banner
 
-Fixed strip above the app nav on every demo screen: `DEMO — nothing you do here is saved.` plus links `Reset demo` (hard-navigates to `/demo` → reseed) · `Replay tour` · `Exit demo →`.
+Fixed strip above the app nav on every demo screen: `DEMO — nothing you do here is saved. · snapshot updated {snapshot_at: date}` plus links `Reset demo` (hard-navigates to `/demo` → reseed) · `Replay tour` · `Exit demo →`. `download PDF` / pitch-deck export stays hidden in demo (the export endpoints are auth-gated).
 
 ## 3. Files
 
-New — `frontend/src/demo/`: `demo.js`, `demoFirestore.js`, `demoApi.js`, `fixtures.js`, `tourSteps.js`, `DemoTour.jsx`, `closing-time-script.js` (block list for the fixture); plus `frontend/src/firestore.js` (the facade).
+New — `frontend/src/demo/`: `demo.js`, `demoFirestore.js`, `demoApi.js`, `fixtures.js`, `snapshot.json` (generated, committed), `tourSteps.js`, `DemoTour.jsx`; `frontend/src/firestore.js` (the facade); `scripts/demo_snapshot.py` + `.github/workflows/demo-snapshot.yml` (the daily heartbeat).
 
-Changed — `frontend/src/firebase.js` (demo `auth` export), `frontend/src/App.jsx` (demo route + ProtectedRoute bypass + skip auth listener + DEMO banner), the 12 files importing `firebase/firestore` (one-line import swap to the facade), `frontend/src/pages/LandingPage.tsx` (`<a href="/demo">` CTA), `frontend/src/components/VisualsStudio.jsx` (demo guard on asset uploads), `frontend/src/components/PitchDeckGallery.tsx` (demo reads the fixture project), `frontend/public/demo/closing-time-poster.png` (Akil).
+Changed — `frontend/src/firebase.js` (demo `auth` export), `frontend/src/App.jsx` (demo route + ProtectedRoute bypass + skip auth listener + DEMO banner), the 12 files importing `firebase/firestore` (one-line import swap to the facade), `frontend/src/pages/LandingPage.tsx` (`<a href="/demo">` CTA), `frontend/src/components/VisualsStudio.jsx` (demo guard on asset uploads), `frontend/src/components/PitchDeckGallery.tsx` (demo reads the snapshot project), export/download buttons hidden in demo.
 
 Untouched — every other page; screens stay identical to production.
 
@@ -126,10 +100,11 @@ Re-read this list whenever models, services, pages, or Firestore reads change:
 1. Any new Firestore read/write must import its functions from `../firestore` (the facade), never straight from `firebase/firestore`, so the shim sees it.
 2. Any new `/api/*` call needs a fixture in `demoApi.js` (or it gets `{}` and the screen renders empty).
 3. Any new nav link or route needs a branch in `App.jsx` (demo bypass or redirect) and a line in the demo walkthrough check.
-4. Shape changes to beats, characters, script blocks, or `insights` → update `fixtures.js` in the same commit.
+4. Shape changes to beats, characters, script blocks, or `insights` are picked up by the next heartbeat — never hand-edit `snapshot.json` or `fixtures.js` for content.
 5. Any new Firebase Storage upload needs a demo guard, or the browser will call the real bucket.
-6. Run the demo check before every deploy.
+6. Run the demo check before every deploy; if the heartbeat commit caused a demo break, `git revert` that commit.
 
 ## 5. Open
 
 - Demo visit counter: one anonymous doc per `/demo` load (`stats/demoVisits/…`, same as ScoutBoard's `markVisit`)? Default: yes, one write, no content.
+- Today the project has `logic_score` (85), `scene_dynamics`, `ai_feedback_messages` but no `macro_audit_result` / `hook_scan_result` — those two tabs show empty in the demo until the analysis is run once in ArcWriter (then the next snapshot carries it). No fake data.
