@@ -120,6 +120,27 @@ async def download_manual():
         logger.error(f"Manual download failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+def _norm(text: str) -> str:
+    """Uppercase word tokens only, so 'INSIGHTS SCENE' matches 'STORY INSIGHTS - SCENE - CONTINUOUS'."""
+    return " ".join(re.sub(r"[^A-Z0-9]+", " ", text.upper()).split())
+
+
+def find_section_line(lines, section_id):
+    """Index of the slugline (or failing that any line) for a help section id, or -1."""
+    search_key = _norm(section_id.replace('_', ' '))
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.upper().startswith('INT.') or stripped.upper().startswith('EXT.'):
+            if search_key in _norm(stripped):
+                return i
+    for i, line in enumerate(lines):
+        if search_key in _norm(line):
+            return i
+    return -1
+
+
 @router.get("/section/{section_id}")
 async def get_manual_section(section_id: str):
     """
@@ -135,28 +156,9 @@ async def get_manual_section(section_id: str):
             lines = f.readlines()
         
         # Format the key for matching (e.g. STORY_DNA -> STORY DNA)
-        search_key = section_id.upper().replace('_', ' ').strip()
-        logger.info(f"ManualSection: Request for '{search_key}'")
-
-        start_line_idx = -1
-        # Primary Pass: Look for the key inside a slugline (INT. or EXT.)
-        for i, line in enumerate(lines):
-            stripped = line.strip().upper()
-            if not stripped: continue
-            
-            if stripped.startswith('INT.') or stripped.startswith('EXT.'):
-                if search_key in stripped:
-                    start_line_idx = i
-                    logger.info(f"ManualSection: Found match for '{search_key}' at line {i}")
-                    break
-        
-        # Fallback: Raw search anywhere in the file
-        if start_line_idx == -1:
-            for i, line in enumerate(lines):
-                if search_key in line.strip().upper():
-                    start_line_idx = i
-                    logger.info(f"ManualSection: Found fallback match for '{search_key}' at line {i}")
-                    break
+        start_line_idx = find_section_line(lines, section_id)
+        if start_line_idx != -1:
+            logger.info(f"ManualSection: Found match for '{section_id}' at line {start_line_idx}")
 
         if start_line_idx == -1:
             logger.warning(f"ManualSection: Help section '{section_id}' NOT FOUND.")
