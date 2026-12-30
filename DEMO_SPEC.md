@@ -4,7 +4,7 @@ Status: **draft for review** · Dec 2026
 
 ## Locked decisions
 
-- `/demo` on the main site. "Try the demo" CTA on the landing page. DEMO banner at the top of every demo screen.
+- `/demo` on the main site — canonical URL **https://arcwriter.us/demo** (the `arcwriter.us` domain already serves the same Hosting site; `www.arcwriter.us` 301s to it). **Landing page button:** `TRY THE DEMO` → `<a href="/demo">` (hard navigation, ALL CAPS, slight corner radius, `px-8 py-3`) in the hero next to "Get Started" and in the top nav. DEMO banner at the top of every demo screen.
 - **Pre-baked fixtures only.** No backend calls, no LLM, no Firestore writes. Nothing a visitor types leaves the browser; reload resets to the seed.
 - **Sample project = living snapshot** of a real ArcWriter project, **The Art of Being Invisible** (Akil's own demo screenplay). Snapshot refreshed once a day; he keeps writing in the real project.
 - **Tour → sandbox.** Seven-step guided tour, then the overlay drops and the same project is fully editable in memory.
