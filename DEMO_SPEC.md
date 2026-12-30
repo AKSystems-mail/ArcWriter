@@ -6,18 +6,18 @@ Status: **draft for review** · Dec 2026
 
 - `/demo` on the main site — canonical URL **https://arcwriter.us/demo** (the `arcwriter.us` domain already serves the same Hosting site; `www.arcwriter.us` 301s to it). **Landing page button:** `TRY THE DEMO` → `<a href="/demo">` (hard navigation, ALL CAPS, slight corner radius, `px-8 py-3`) in the hero next to "Get Started" and in the top nav. DEMO banner at the top of every demo screen.
 - **Pre-baked fixtures only.** No backend calls, no LLM, no Firestore writes. Nothing a visitor types leaves the browser; reload resets to the seed.
-- **Sample project = living snapshot** of a real ArcWriter project, **The Art of Being Invisible** (Akil's own demo screenplay). Snapshot refreshed once a day; he keeps writing in the real project.
+- **Sample project = living snapshot** of a real ArcWriter project, **The Art of Being Invisible** (Akil's own demo screenplay). Snapshot refreshed weekly; he keeps writing in the real project.
 - **Tour → sandbox.** Seven-step guided tour, then the overlay drops and the same project is fully editable in memory.
 - No sign-in. Billing / Upgrade hidden. `Skip tour` available from step 1.
 - Tour seen is remembered per browser (localStorage); revisits land in sandbox mode. Banner has `Replay tour` and `Reset demo`.
 
 ## 1. Sample project — "The Art of Being Invisible" (living snapshot)
 
-The demo shows a **snapshot of a real, active project** working in Akil's account (`universes/universe_395edc76/projects/project_1dba5371`). He keeps writing in the real project as usual; the demo is a one-way copy refreshed once a day. A visitor in a month sees more of the screenplay than a visitor today, and their edits never leave the browser.
+The demo shows a **snapshot of a real, active project** working in Akil's account (`universes/universe_395edc76/projects/project_1dba5371`). He keeps writing in the real project as usual; the demo is a one-way copy refreshed weekly. A visitor in a month sees more of the screenplay than a visitor today, and their edits never leave the browser.
 
 **Current state** (Dec 30): 3 pages · 2 scenes · 29 blocks · 6 characters · genre "Biographical Crime Thriller with Heist & Comedy Elements" · vibe `noir`.
 
-**Heartbeat** — `.github/workflows/demo-snapshot.yml`, `cron: '0 7 * * *'` (07:00 UTC) + `workflow_dispatch`:
+**Heartbeat** — `.github/workflows/demo-snapshot.yml`, `cron: '0 7 * * 1'` (weekly, Mondays 07:00 UTC) + `workflow_dispatch`:
 
 - `scripts/demo_snapshot.py` (stdlib only, Firebase service-account secret — same one Error Watch uses) reads through Firestore REST:
   - the whole project doc: `title`, `logline`, `synopsis`, `genre`, `vibe`, `mode`, `persona`, `registration`, `bible_content`, `source_material`, `beat_sheet`, `beat_sheet_data`, `characters`, `poster_url`, `teaser_url`, `created_at`, `insights`

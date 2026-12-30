@@ -4,7 +4,7 @@ name: Demo Snapshot
 # CI then rebuilds + deploys it on the push.
 on:
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "0 7 * * 1"  # weekly, Mondays 07:00 UTC
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT_FILE: ${{ steps.auth.outputs.credentials_file_path }}
         run: |
-          pip install -q google-auth
+          pip install -q google-auth requests
           python scripts/demo_snapshot.py
       - name: Commit if changed
         run: |
