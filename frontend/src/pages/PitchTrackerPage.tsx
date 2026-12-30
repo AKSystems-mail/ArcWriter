@@ -5,7 +5,7 @@ import {
     Lock, ChevronRight, Loader2, Globe, TrendingUp
 } from 'lucide-react';
 import { auth, db } from '../firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from '../firestore';
 import PitchTracker from '../components/PitchTracker';
 
 const PitchTrackerPage = () => {

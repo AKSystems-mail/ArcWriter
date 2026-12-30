@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ImageIcon, User, RefreshCw, Sparkles, CheckCircle2, Layout, UserCircle, Zap, Shield, Share2 } from 'lucide-react';
 import { apiClient } from '../api/client';
+import { IS_DEMO } from '../demo/demo';
 import { storage, db, auth } from '../firebase';
-import { doc, updateDoc, onSnapshot, getDoc } from 'firebase/firestore';
+import { doc, updateDoc, onSnapshot, getDoc } from '../firestore';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import PricingModal from './PricingModal';
 import ScriptIdentityModal from './ScriptIdentityModal';
@@ -320,18 +321,18 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                 ))}
                             </div>
 
-                            <button
+                            {!IS_DEMO && (<button
                                 onClick={() => setIsShareModalOpen(true)}
                                 disabled={!!regenerating}
                                 className="text-[9px] font-black uppercase tracking-[0.2em] bg-white hover:bg-arc-teal text-black hover:text-white px-8 py-4 rounded-sm transition-all disabled:opacity-50 shadow-xl flex items-center gap-3"
                             >
                                 <Share2 className="w-4 h-4" />
                                 Share Studio Pitch
-                            </button>
+                            </button>)}
 
                             <button
                                 onClick={() => setIsIdentityModalOpen(true)}
-                                disabled={!!regenerating}
+                                disabled={!!regenerating || IS_DEMO}
                                 className={`text-[9px] font-black uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-all shadow-xl flex items-center gap-3 ${isProjectComplete ? 'bg-arc-orange text-white hover:bg-white hover:text-black animate-glow' : 'bg-white/5 text-white/40 cursor-not-allowed'}`}
                             >
                                 <Shield className="w-4 h-4" />
@@ -340,12 +341,15 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
 
                             <button 
                                 onClick={handleBulkGenerateAnchors}
-                                disabled={!!regenerating}
+                                disabled={!!regenerating || IS_DEMO}
                                 className="text-[9px] font-black uppercase tracking-[0.2em] bg-white hover:bg-arc-teal text-black hover:text-white px-8 py-4 rounded-sm transition-all disabled:opacity-50 shadow-xl"
                             >
                                 {regenerating ? "Art Dept Working..." : "Bulk Generate Anchors"}
                             </button>
                         </div>
+                        {IS_DEMO && (
+                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40">Asset generation available only for active accounts</span>
+                        )}
                     </div>
                 </div>
 
@@ -409,7 +413,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                     <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20">
                                         <button 
                                             onClick={() => handleRegenerate('poster')}
-                                            disabled={regenerating === 'poster'}
+                                            disabled={regenerating === 'poster' || IS_DEMO}
                                             className="bg-white text-black px-6 py-3 rounded-sm font-black text-[9px] uppercase tracking-[0.3em] flex items-center gap-3 hover:bg-arc-teal hover:text-white transition-all shadow-2xl"
                                         >
                                             {regenerating === 'poster' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
@@ -441,7 +445,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                             <div className="absolute top-4 right-4 z-20">
                                                 <button 
                                                     onClick={handleGenerateTeaser}
-                                                    disabled={regenerating === 'teaser'}
+                                                    disabled={regenerating === 'teaser' || IS_DEMO}
                                                     title="Regenerate Teaser"
                                                     className="bg-black/40 hover:bg-arc-orange text-white p-3 rounded-full backdrop-blur-md border border-white/10 transition-all shadow-2xl group/btn"
                                                 >
@@ -462,7 +466,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                             <span className="text-[9px] font-black uppercase tracking-[0.3em] mb-6">Awaiting Motion</span>
                                             <button 
                                                 onClick={handleGenerateTeaser}
-                                                disabled={regenerating === 'teaser'}
+                                                disabled={regenerating === 'teaser' || IS_DEMO}
                                                 className="relative z-30 bg-white text-black px-8 py-4 rounded-sm font-black text-[10px] uppercase tracking-[0.3em] flex items-center gap-3 hover:bg-arc-orange hover:text-white transition-all shadow-2xl cursor-pointer disabled:opacity-50"
                                             >
                                                 {regenerating === 'teaser' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
@@ -506,7 +510,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                     <div className="mt-auto pt-4 flex justify-between items-center">
                                         <button 
                                             onClick={() => handleRegenerate('character', char.name)}
-                                            disabled={regenerating === char.name}
+                                            disabled={regenerating === char.name || IS_DEMO}
                                             className="text-[9px] font-black uppercase tracking-[0.3em] text-white/70 hover:text-arc-teal flex items-center gap-2 transition-colors disabled:opacity-50"
                                         >
                                             {regenerating === char.name ? <RefreshCw className="w-3 h-3 animate-spin text-arc-teal" /> : <RefreshCw className="w-3 h-3" />}

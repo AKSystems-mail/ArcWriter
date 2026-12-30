@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Zap, Check, Shield, CreditCard, Sparkles, ArrowRight, Loader2, ArrowLeft } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { auth, db } from '../firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from '../firestore';
 
 const Billing = () => {
     const navigate = useNavigate();

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { auth } from '../firebase';
+import { IS_DEMO } from '../demo/demo';
 // import ConfettiExplosion from 'react-confetti-explosion'; // If using a library
 
 const COMPLETENESS_CRITERIA = {
@@ -217,7 +218,7 @@ const ProjectHeader = ({ universeId, projectId, projectTitle, moodImageSrc }) =>
               Producer Readiness
             </div>
           </div>
-          {completenessPercentage >= 100 && (
+          {completenessPercentage >= 100 && !IS_DEMO && (
             <button
               onClick={handleExportFinalPitchDeck}
               className="bg-white text-black font-black uppercase tracking-widest py-3 px-8 rounded-full hover:bg-arc-teal hover:text-white transition-all duration-500 shadow-2xl animate-fade-in flex items-center gap-2"

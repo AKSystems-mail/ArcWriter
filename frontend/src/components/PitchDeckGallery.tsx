@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { auth } from '../firebase'; // Import auth from firebase.js
+import { IS_DEMO } from '../demo/demo';
+import { SNAPSHOT } from '../demo/fixtures';
 import PricingModal from './PricingModal'; // Import PricingModal
 
 interface PitchDeckGalleryProps {
@@ -30,11 +32,18 @@ const PitchDeckGallery: React.FC<PitchDeckGalleryProps> = ({
     const [userCredits, setUserCredits] = useState<number | null>(null);
     const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
     const [isPricingModalOpen, setIsPricingModalOpen] = useState<boolean>(false);
-    const PROJECT_TITLE = "ArcWriter - The Genesis"; // Hardcoded for now
-    const PROJECT_TAGLINE = "A new beginning for humanity."; // Hardcoded for now
-    const PROJECT_GENRE = "Sci-Fi"; // Hardcoded for now
-    const UNIVERSE_NAME = "default"; // Hardcoded for now
-    const PROJECT_ID = "operation_blackout"; // Hardcoded for now
+    // Demo: show the real demo project instead of the legacy placeholders below.
+    const DEMO = IS_DEMO ? SNAPSHOT.project : null;
+    const PROJECT_TITLE = DEMO?.title || "ArcWriter - The Genesis";
+    const PROJECT_TAGLINE = DEMO?.logline || "A new beginning for humanity.";
+    const PROJECT_GENRE = DEMO?.genre || "Sci-Fi";
+    const UNIVERSE_NAME = "default";
+    const PROJECT_ID = "operation_blackout";
+    const SUMMARY = DEMO?.synopsis || synopsis;
+    const MOOD = DEMO?.poster_url || moodImageUrl;
+    const ANCHOR = DEMO?.characters?.[0]?.anchor_url || characterAnchorUrl;
+    const ANCHOR2 = DEMO?.characters?.[1]?.anchor_url || 'https://via.placeholder.com/150?text=Poster+Variant';
+    const POSTER = DEMO?.poster_url || 'https://via.placeholder.com/600x900?text=Movie+Poster';
 
     const fetchUserData = async () => {
         const currentUser = auth.currentUser;
@@ -76,9 +85,9 @@ const PitchDeckGallery: React.FC<PitchDeckGalleryProps> = ({
         return () => unsubscribe();
     }, [auth]);
 
-    const canGeneratePoster = isSubscribed || (userCredits !== null && userCredits >= POSTER_COST);
+    const canGeneratePoster = !IS_DEMO && (isSubscribed || (userCredits !== null && userCredits >= POSTER_COST));
     const posterTooltip = isSubscribed ? "Free with subscription" : `Costs ${POSTER_COST} Credits. Balance: ${userCredits !== null ? userCredits : '...'}`;
-    const canGenerateTeaser = isSubscribed || (userCredits !== null && userCredits >= TEASER_COST);
+    const canGenerateTeaser = !IS_DEMO && (isSubscribed || (userCredits !== null && userCredits >= TEASER_COST));
     const teaserTooltip = isSubscribed ? "Free with subscription" : `Costs ${TEASER_COST} Credits. Balance: ${userCredits !== null ? userCredits : '...'}`;
 
     const handleGenerateTeaser = async () => {
@@ -222,22 +231,22 @@ const PitchDeckGallery: React.FC<PitchDeckGalleryProps> = ({
 
 
     return (
-        <div className="min-h-screen bg-gray-900 text-white font-sans">
+        <div data-demo="pitch-gallery" className="min-h-screen bg-gray-900 text-white font-sans">
             {/* Mood Header */}
             <div
                 className="relative h-64 bg-cover bg-center flex items-center justify-center"
-                style={{ backgroundImage: `url(${moodImageUrl})` }}
+                style={{ backgroundImage: `url(${MOOD})` }}
             >
                 <div className="absolute inset-0 bg-black opacity-50"></div>
                 <h1 className="relative z-10 text-5xl font-extrabold text-white text-center drop-shadow-lg">
                     Project Pitch Deck
                 </h1>
-                <button
+                {!IS_DEMO && (<button
                     onClick={handleDownloadPitchDeck}
                     className="absolute top-4 right-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition-colors duration-300"
                 >
                     Download Pitch Deck PDF
-                </button>
+                </button>)}
             </div>
 
             <div className="container mx-auto px-8 py-12 flex flex-col lg:flex-row gap-12">
@@ -245,7 +254,7 @@ const PitchDeckGallery: React.FC<PitchDeckGalleryProps> = ({
                 <div className="flex-shrink-0 lg:w-1/3 flex justify-center lg:justify-end">
                     <div className="relative w-full max-w-sm rounded-none overflow-hidden shadow-2xl transform hover:scale-105 transition-transform duration-300">
                         <img
-                            src={generatedPosterUrl || 'https://via.placeholder.com/600x900?text=Movie+Poster'}
+                            src={generatedPosterUrl || POSTER}
                             alt="Movie Poster"
                             className="w-full h-[600px] object-cover"
                         />
@@ -260,6 +269,9 @@ const PitchDeckGallery: React.FC<PitchDeckGalleryProps> = ({
                             >
                                 {isGeneratingPoster ? 'Generating Poster...' : 'Generate New Poster'}
                             </button>
+                            {IS_DEMO && (
+                                <p className="mt-2 text-[10px] uppercase tracking-widest text-gray-400 text-center">Asset generation available only for active accounts</p>
+                            )}
                         </div>
                     </div>
                     {userCredits !== null && !isSubscribed && userCredits < POSTER_COST && (
@@ -281,7 +293,7 @@ const PitchDeckGallery: React.FC<PitchDeckGalleryProps> = ({
                         "{PROJECT_TAGLINE}"
                     </p>
                     <p className="text-lg leading-relaxed text-gray-200">
-                        {synopsis}
+                        {SUMMARY}
                     </p>
 
                     {/* Additional marketing materials could go here */}
@@ -290,18 +302,21 @@ const PitchDeckGallery: React.FC<PitchDeckGalleryProps> = ({
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                             {/* Placeholder for character sheets, other posters */}
                             <div className="bg-gray-800 rounded-lg p-4 shadow-xl">
-                                <img src={characterAnchorUrl} alt="Character Anchor" className="w-full h-auto rounded-md mb-2" />
+                                <img src={ANCHOR} alt="Character Anchor" className="w-full h-auto rounded-md mb-2" />
                                 <p className="text-sm text-gray-400">Main Character Anchor</p>
                             </div>
                             <div className="bg-gray-800 rounded-lg p-4 shadow-xl">
-                                <img src="https://via.placeholder.com/150?text=Poster+Variant" alt="Poster Variant" className="w-full h-auto rounded-md mb-2" />
-                                <p className="text-sm text-gray-400">Poster Variant</p>
+                                <img src={ANCHOR2} alt="Character Anchor" className="w-full h-auto rounded-md mb-2" />
+                                <p className="text-sm text-gray-400">{DEMO ? 'Character Anchor' : 'Poster Variant'}</p>
                             </div>
 
                             {/* Teasers Section */}
                             <div className="bg-gray-800 rounded-lg p-4 shadow-xl flex flex-col justify-between">
                                 <h4 className="text-lg font-semibold mb-2 text-white">Motion Teaser</h4>
-                                {teaserStatus === 'idle' && (
+                                {IS_DEMO && SNAPSHOT.project.teaser_url && (
+                                    <video controls src={SNAPSHOT.project.teaser_url} className="w-full h-auto rounded-md" />
+                                )}
+                                {teaserStatus === 'idle' && !(IS_DEMO && SNAPSHOT.project.teaser_url) && (
                                     <button
                                         onClick={handleGenerateTeaser}
                                         disabled={!canGenerateTeaser}

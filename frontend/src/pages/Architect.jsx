@@ -7,7 +7,8 @@ import VisualsStudio from '../components/VisualsStudio';
 import PitchTracker from '../components/PitchTracker';
 import { useResponsive } from '../hooks/useResponsive';
 import { auth, db } from '../firebase';
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from '../firestore';
+import { IS_DEMO } from '../demo/demo';
 import { BookOpen, LogOut, ChevronLeft, CreditCard, Activity, User } from 'lucide-react';
 
 const Architect = () => {
@@ -134,6 +135,7 @@ const Architect = () => {
                 </div>
                 
                 <div className="flex items-center gap-8">
+                    {!IS_DEMO && (
                     <button 
                         onClick={() => navigate('/billing')}
                         className="flex items-center gap-2 px-4 py-2 hover:bg-arc-teal/10 rounded-full border border-arc-teal/20 transition-all text-arc-teal hover:text-white"
@@ -141,6 +143,7 @@ const Architect = () => {
                         <CreditCard className="w-3 h-3" />
                         <span className="text-[9px] font-black uppercase tracking-widest">Upgrade Plan</span>
                     </button>
+                    )}
                     <button 
                         onClick={() => navigate(`/project/${projectId}/editor`, { state: { project_id: projectId, universe_id: universeId } })}
                         className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] text-white hover:text-arc-teal transition-all group"
@@ -216,7 +219,7 @@ const Architect = () => {
                         <div className="h-px w-full bg-gradient-to-r from-transparent via-white/5 to-transparent" />
 
                         {/* Personnel / Entities */}
-                        <section ref={characterSectionRef} className="relative scroll-mt-32">
+                        <section ref={characterSectionRef} data-demo="characters" className="relative scroll-mt-32">
                             <CharacterProfile
                                 universeId={universeId}
                                 projectId={projectId}
@@ -227,7 +230,7 @@ const Architect = () => {
                         <div className="h-px w-full bg-gradient-to-r from-transparent via-white/5 to-transparent" />
 
                         {/* Distribution & Intelligence */}
-                        <section className="relative pb-20">
+                        <section className="relative pb-20" data-demo="pitch-tracker">
                             <div className="flex items-center gap-3 mb-12">
                                 <span className="text-arc-teal text-[10px] font-black uppercase tracking-[0.5em] italic text-white/40">Section 05: Intelligence</span>
                             </div>

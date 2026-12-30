@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, Lock, FileText, User, Mail, Hash, Download, X, Loader2 } from 'lucide-react';
 import { db } from '../firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc } from '../firestore';
 
 const ScriptIdentityModal = ({ isOpen, onClose, projectData, universeId, projectId, onConfirm }) => {
     const [formData, setFormData] = useState({

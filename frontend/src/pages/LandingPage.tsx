@@ -16,12 +16,14 @@ import {
 import { auth } from "../firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import ContextualHelp from "../components/ContextualHelp";
+import { IS_DEMO } from "../demo/demo";
 
 const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
+    if (IS_DEMO) return;
     const unsubscribe = onAuthStateChanged(auth, (u) => {
       setUser(u);
     });
@@ -81,6 +83,12 @@ const LandingPage: React.FC = () => {
               The Pitch
             </a>
           </div>
+          <a
+            href="/demo"
+            className="px-8 py-2 rounded-sm border border-arc-teal text-arc-teal text-[10px] font-black uppercase tracking-widest hover:bg-arc-teal hover:text-white transition-all duration-300"
+          >
+            Try the Demo
+          </a>
           <button
             onClick={() => navigate("/app")}
             className="px-8 py-2 bg-white text-black rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-arc-teal hover:text-white transition-all duration-300 shadow-xl shadow-white/5"
@@ -139,6 +147,12 @@ const LandingPage: React.FC = () => {
                 {user ? "ENTER THE STUDIO" : "START YOUR PROJECT"}
                 <ArrowRight className="absolute right-6 opacity-0 group-hover:opacity-100 transition-all w-5 h-5 -translate-x-4 group-hover:translate-x-0" />
               </button>
+              <a
+                href="/demo"
+                className="px-8 py-3 text-center rounded-sm bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-xs uppercase tracking-[0.4em] shadow-[0_0_30px_rgba(34,211,238,0.35)] hover:shadow-[0_0_50px_rgba(34,211,238,0.65)] transition-all"
+              >
+                TRY THE DEMO
+              </a>
               <button
                 onClick={() => navigate("/billing")}
                 className="px-16 py-8 bg-black border border-white/5 text-gray-500 font-black text-xs uppercase tracking-[0.4em] rounded-sm transition-all hover:bg-white/10 hover:text-white"

@@ -67,7 +67,7 @@ Pages import Firestore *functions* directly (`import { doc, onSnapshot } from 'f
 
 ### Tour
 
-`frontend/src/demo/DemoTour.jsx` — no library. Fixed bottom card (`Step N of 7 · Back · Next · Skip tour`), a spotlight rectangle that dims the rest of the screen around one target element. `tourSteps.js` is the single source of truth:
+`frontend/src/demo/DemoTour.jsx` — no library. Fixed bottom card (`title · N / 8 · Skip · Next`, last step `Finish`); auto-shifts to the free side of the screen so it never covers the spotlight target, a spotlight rectangle that dims the rest of the screen around one target element. `tourSteps.js` is the single source of truth (`route`, `target` selector, `title`, `body`):
 
 | # | Route | Target | Copy |
 |---|---|---|---|
@@ -76,14 +76,15 @@ Pages import Firestore *functions* directly (`import { doc, onSnapshot } from 'f
 | 3 | `/project/project_1dba5371/editor` | editor pane | "The script editor. Formatting is automatic; elements snap as you type." |
 | 4 | same page | Story Insights sidebar (open by default, `scene` tab) | "Coverage while you write. The Rationality Score and the Emotional Rhythm curve live here; Structural Audit and Hook Scan are their own tabs." |
 | 5 | `/project/project_1dba5371/beat-sheet` (scrolled) | characters section | "Your cast lives with the project, so continuity stays in the room." |
-| 6 | `/pitchdeck` for the gallery, then back to beat-sheet → pitch tracker | gallery, then tracker | "Package the pitch — ideas, synopsis, key art — then track every share and who opened it." |
-| 7 | `/demo` | no spotlight | "That's the tour. It's all yours: edit anything. Nothing here is saved — hit Reset demo to start clean." |
+| 6 | `/pitchdeck` | pitch gallery | "Pitch deck: poster, tagline and pitch materials, ready to present." |
+| 7 | `/project/project_1dba5371/beat-sheet` (scrolled) | pitch tracker | "Share links and analytics: send a pitch link to a reader and see who opened it and how far they read." |
+| 8 | `/demo` | no spotlight | "Try it yourself: edit anything. Nothing here is saved — this copy resets every time you reload." (`Start your own` + `Finish`) |
 
 Behavior: step change calls `navigate(route, { state: { project_id: 'project_1dba5371', universe_id: 'universe_395edc76' } })` (and scroll for same-page targets), waits for the selector (poll, max 2 s), spots it. Last step's button reads **Try it yourself** → hides overlay, sets `aw_demo_tour_done = 1`, lands on `/demo`. If that flag is set on load, tour is skipped. Fonts/colors: existing theme tokens (`arc-teal`, `obsidian-black`).
 
 ### Banner
 
-Fixed strip above the app nav on every demo screen: `DEMO — nothing you do here is saved. · snapshot updated {snapshot_at: date}` plus links `Reset demo` (hard-navigates to `/demo` → reseed) · `Replay tour` · `Exit demo →`. `download PDF` / pitch-deck export stays hidden in demo (the export endpoints are auth-gated).
+Fixed strip above the app nav on every demo screen (`aw-demo-banner`, app content shifted down 28px): `DEMO · {title} · snapshot updated {snapshot_at: date} · edits are not saved` + `Replay tour` · `Reset demo` (hard-navigates to `/demo` → reseed) · `Exit demo` → landing. `download PDF` / pitch-deck export stays hidden in demo (the export endpoints are auth-gated).
 
 ## 3. Files
 

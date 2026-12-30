@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../firebase';
-import { collectionGroup, query, where, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
+import { collectionGroup, query, where, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from '../firestore';
+import { IS_DEMO } from '../demo/demo';
 import { Plus, Film, BookOpen, Clock, ChevronRight, Edit2, Trash2, RotateCcw, XCircle, Target, LogOut, CreditCard, Activity, Sparkles, MessageSquare } from 'lucide-react';
 import ContextualHelp from '../components/ContextualHelp';
 import FeedbackModal from '../components/FeedbackModal';
@@ -193,6 +194,7 @@ const Dashboard: React.FC = () => {
                         </button>
                     )}
 
+                    {!IS_DEMO && (
                     <button 
                         onClick={() => navigate('/billing')}
                         className="flex items-center gap-2 px-4 py-2 hover:bg-arc-teal/10 rounded-full border border-arc-teal/20 transition-all text-arc-teal hover:text-white"
@@ -200,6 +202,7 @@ const Dashboard: React.FC = () => {
                         <CreditCard className="w-3 h-3" />
                         <span className="text-[9px] font-black uppercase tracking-widest">Upgrade Plan</span>
                     </button>
+                    )}
                     <div className="flex items-center gap-2 px-4 py-2 bg-gray-900/50 rounded-full border border-white/5">
                         <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
                         <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">{auth.currentUser?.displayName || 'Studio Member'}</span>
@@ -229,7 +232,7 @@ const Dashboard: React.FC = () => {
                         >
                             {view === 'active' ? "Archives" : "Studio"}
                         </button>
-                        {view === 'active' && (
+                        {view === 'active' && !IS_DEMO && (
                             <button
                                 onClick={() => navigate('/wizard')}
                                 className="group bg-white hover:bg-arc-teal text-black font-black py-4 px-10 rounded-sm flex items-center gap-3 transition-all transform active:scale-95 shadow-2xl shadow-white/5"
@@ -251,9 +254,10 @@ const Dashboard: React.FC = () => {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                        {filteredProjects.map((project) => (
+                        {filteredProjects.map((project, index) => (
                             <div
                                 key={project.id}
+                                data-demo={index === 0 ? 'project-card' : undefined}
                                 onClick={() => view === 'active' && handleProjectClick(project)}
                                 className={`group relative bg-[#080808] border border-white/5 rounded-sm overflow-hidden transition-all duration-500 flex flex-col h-full ${view === 'active' ? 'hover:border-white/20 cursor-pointer shadow-2xl hover:shadow-arc-teal/5' : 'opacity-60'}`}
                             >

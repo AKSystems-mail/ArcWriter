@@ -1,0 +1,723 @@
+{
+ "blocks": [
+  {
+   "id": "idm94nocl",
+   "text": "INT. JEWELRY STORE - DAY (1950s CLEVELAND)",
+   "type": "Scene Heading"
+  },
+  {
+   "id": "1gqnvzmf0",
+   "text": "Dust motes dance in the sunbeams slicing through the front window of \"Franklin's Fine Jewels.\" Display cases gleam with modest, tasteful pieces. A lone, BALDING CLERK (50s, kind but harried) polishes a watch.",
+   "type": "Action"
+  },
+  {
+   "id": "ypotss77q",
+   "text": "The chime above the door ANNOUNCES DORIS PAYNE (20s), gliding in like a whisper. She's stunning, not just for her natural beauty, but for the borrowed, elegant dress that drapes her frame \u2013 a sleek, dark number, cinched at the waist, radiating an air of untouchable sophistication. It's a dress that doesn't belong in this store, or this part of town.",
+   "type": "Action"
+  },
+  {
+   "id": "r4xk1ufmb",
+   "text": "The Clerk looks up, surprised, then a practiced smile spreads across his face. He doesn't see a young Black woman from the neighborhood; he sees a potential high-roller, a woman of means.",
+   "type": "Action"
+  },
+  {
+   "id": "v0ro76ndv",
+   "text": "DORIS",
+   "type": "Character"
+  },
+  {
+   "id": "i9j308sya",
+   "text": "Good afternoon. I'm looking for... something truly unique. A gift for my aunt, you see. Something that speaks to her singular taste.",
+   "type": "Dialogue"
+  },
+  {
+   "id": "s4bp42uhn",
+   "text": "Her voice is smooth, cultivated. The Clerk, enchanted, gestures to a velvet tray.",
+   "type": "Action"
+  },
+  {
+   "id": "rjiyfj259",
+   "text": "CLERK",
+   "type": "Character"
+  },
+  {
+   "id": "mqlbq1ssu",
+   "text": "Ah, yes. We have several exquisite pieces. Perhaps a sapphire, or a delicate pearl setting?",
+   "type": "Dialogue"
+  },
+  {
+   "id": "mnvuqvvcr",
+   "text": "Doris waves a dismissive hand, a faint, polite smile playing on her lips. She leans closer, her eyes scanning the display.",
+   "type": "Action"
+  },
+  {
+   "id": "r1ct4onjk",
+   "text": "DORIS",
+   "type": "Character"
+  },
+  {
+   "id": "ujivk6opz",
+   "text": "Oh, no, no. My aunt prefers the understated. Something with a quiet brilliance. Do you have anything... less ostentatious?",
+   "type": "Dialogue"
+  },
+  {
+   "id": "ldec5f4l6",
+   "text": "The Clerk, eager to please, pulls out another tray, then another. Rings, necklaces, bracelets tumble onto the counter. Doris examines each piece with an almost surgical precision, never quite satisfied, always asking for 'just one more.' She compliments the Clerk's taste, asks about the provenance of a stone, her movements fluid and distracting.",
+   "type": "Action"
+  },
+  {
+   "id": "1chpmgwt5",
+   "text": "Her long, elegant fingers dance over a pile of rings, picking one up, turning it, then placing it back. The Clerk's attention is fixed on her face, on her discerning gaze, on the next tray he's about to retrieve.",
+   "type": "Action"
+  },
+  {
+   "id": "m0i66a6py",
+   "text": "Without a flicker of hesitation, a small, unassuming DIAMOND RING vanishes from the pile on the counter, slipping into the palm of her hand, then up her sleeve, a magician's trick performed with casual grace.",
+   "type": "Action"
+  },
+  {
+   "id": "dq0114gtw",
+   "text": "DORIS",
+   "type": "Character"
+  },
+  {
+   "id": "3q12fzl9s",
+   "text": "You know, I think I've seen enough for today. I simply must consult with my aunt. She can be quite particular, as you can imagine.",
+   "type": "Dialogue"
+  },
+  {
+   "id": "kewa8lhhv",
+   "text": "She offers a dazzling smile. The Clerk, flustered but still charmed, nods understandingly.",
+   "type": "Action"
+  },
+  {
+   "id": "tpbdlvuzn",
+   "text": "CLERK",
+   "type": "Character"
+  },
+  {
+   "id": "5msm5g4kc",
+   "text": "Of course, madam. Do come back anytime. We'd be delighted to assist you further.",
+   "type": "Dialogue"
+  },
+  {
+   "id": "xxq7281ah",
+   "text": "Doris gives a small, regal nod, turns, and glides out of the store. The chime rings again. The Clerk begins tidying the trays, oblivious. He looks at the beautiful dress, not the empty space where a ring once lay.",
+   "type": "Action"
+  },
+  {
+   "id": "tcltoel4j",
+   "text": "Outside, Doris walks down the bustling Cleveland street. A faint, almost imperceptible smirk plays on her lips. She glances down at her hand, where the diamond ring, now securely on her finger, catches the afternoon sun. It shines.",
+   "type": "Action"
+  },
+  {
+   "id": "bp09h96ji",
+   "text": "INT. DINER DAY",
+   "type": "Scene Heading"
+  },
+  {
+   "id": "h0n9pfq9l",
+   "text": "Doris sits confidently in the corner of the local diner. She picks up the menu but hardly glances at the actual words. Her breathing is steady, body poised, heart pounding.",
+   "type": "Action"
+  },
+  {
+   "id": "ytacr0vac",
+   "text": "Two men are at the counter.  Both in denim pants, plain cotton button up shirts. They seem riled up for no particular reason. ",
+   "type": "Action"
+  },
+  {
+   "id": "inlaiyspl",
+   "text": "DINER MAN 1",
+   "type": "Character"
+  },
+  {
+   "id": "lfpb42e43",
+   "text": "You're not listening man! I'm trying to tell you, these people only see what they expect to see. If they want to see a hard working man, they're going to see a hard working man. But, if they want to see a criminal, they're gonna see that too. ",
+   "type": "Dialogue"
+  },
+  {
+   "id": "fodbs32zs",
+   "text": "Doris's smirk at the first statement fades when he makes his second statement. A deep breath and resolve covers her face as she regains composure. ",
+   "type": "Action"
+  },
+  {
+   "id": "yy03hzgud",
+   "text": "",
+   "type": "Action"
+  }
+ ],
+ "project": {
+  "beat_sheet": {
+   "all_is_lost": "Doris is extradited back to the U.S. Her reputation precedes her; no jeweler will let her in the door, and her legal fees have drained her stolen fortune. She faces a decade in prison, seemingly the end of her 60-year run. The legend of Doris Payne is over, replaced by the reality of an aging convict.",
+   "b_story": "The B Story introduces Detective Jean-Luc Miller, a young, ambitious Interpol agent tasked with tracking a series of high-end jewel thefts across Europe. His methodical, obsessive nature becomes a counterpoint to Doris's improvisational artistry, forming a cat-and-mouse dynamic that will span decades. His pursuit is not just professional, but deeply personal, driven by a desire to understand the 'Phantom Grandma'.",
+   "bad_guys_close_in": "Doris goes on the run, a thrilling chase across European borders. Miller and his team are always a step behind, closing the net. Doris uses disguises, fake passports, and sheer wit to evade capture. The tension culminates when she is cornered in West Berlin, but in a moment of brilliant improvisation, she swallows the diamond (or hides it in a coat lining) just before the police can find the evidence, ensuring her arrest but denying them the prize.",
+   "break_into_three": "Now in her 80s and out on parole, Doris is underestimated by everyone. The world sees a harmless great-grandmother. But beneath the facade, her mind is as sharp as ever. The desire for one last performance, not for money but to prove she still has the 'touch,' ignites, compelling her to walk into a high-end mall in Atlanta.",
+   "break_into_two": "Doris makes her decision. She leaves her small-town life behind, leaving a trail of baffled store owners and an increasingly agitated local police force. She sets her sights on the 'Big League,' packing a single elegant suitcase and buying a one-way ticket to Europe, determined to steal the legendary Monte Carlo Diamond.",
+   "catalyst": "Doris is cornered by a suspicious floor manager after a near-theft. Instead of running, she uses her wit and a 'charitable lady' persona, fabricating a tale of lost earrings for her 'sick aunt,' charming him into not only letting her go but apologizing for his 'mistake.' In this moment, she realizes she doesn't just want the jewelry\u2014she loves the performance, the power of control.",
+   "climax": "Doris enters a prestigious jewelry store. Detective Miller, now retired but still obsessed, watches from the shadows, sensing her presence. Doris performs a dazzling heist in broad daylight, not to keep the multi-million dollar necklace, but to prove she still possesses her legendary skill. She creates a diversion, overwhelming the clerks and security, allowing her to swap the genuine necklace with a high-quality fake right under the nose of a digital security system, a final, perfect act of misdirection. She doesn't run; she simply walks out, a ghost in plain sight.",
+   "dark_night_of_the_soul": "In prison, Doris reflects on her life. She's lost her freedom, her fortune, and the thrill of the chase. She questions if it was all worth it, contemplating the sacrifices she made and the loneliness of her chosen path. Yet, a flicker of her old fire remains, a quiet defiance in her eyes, as she observes the guards and fellow inmates, always looking for the 'tell'.",
+   "debate": "Doris grapples with the choice: continue her mundane life, bound by societal expectations and racial prejudice, or embrace the thrilling, dangerous path of a thief. She weighs the risk of prison against the allure of luxury, freedom, and the ultimate challenge of outsmarting the world. The image of her mother's weary hands contrasts sharply with the sparkle of a diamond.",
+   "final_image": "Doris is 'caught' for a minor shoplifting charge (a deliberate distraction to keep the police from looking for the real prize). The film ends with Doris in a courtroom, a faint, knowing smile playing on her lips, as she subtly adjusts a very real, very expensive diamond earring\u2014the true, personal prize from her final heist\u2014that the police completely missed. She hasn't just stolen jewels; she\u2019s stolen the legend, securing her place in history.",
+   "fun_and_games": "Doris travels across Europe\u2014Paris, Milan, London\u2014refining her 'Sleight of Hand' technique. We see montages of her living lavishly, charming jewelers like Monsieur Armand Dubois, and developing her signature move: asking to see five rings, then six, then four, weaving a web of confusion until a 10-carat diamond 'disappears' onto her finger. She makes connections with underworld figures like Lena Petrova, a shrewd fence, and revels in her newfound freedom and identity.",
+   "midpoint": "In Monte Carlo, Doris successfully lifts the diamond. However, for the first time, she is identified by a persistent Detective Miller, who has been tracking the 'Phantom Grandma's' unique modus operandi. The stakes shift dramatically from a game of greed and performance to a desperate game of survival and evasion.",
+   "opening_image": "1950s Cleveland. A young Doris Payne, in a borrowed, elegant dress, walks into a local jeweler. The world looks at her clothes, not her face, as she performs her first 'accidental' theft, overwhelming a clerk with requests until a small ring 'disappears'.",
+   "set_up": "We see Doris's constrained life in a working-class Black neighborhood of Cleveland. Her mother, Mama Rose, works tirelessly, emphasizing honesty and hard work. Doris feels trapped, yearning for beauty and freedom, often found poring over fashion magazines, dreaming of a life beyond her reach. She practices small 'tricks' to get what she wants, but they are minor, almost innocent.",
+   "theme_stated": "Doris, admiring her stolen ring in a cheap diner, overhears a conversation about how 'people only see what they expect to see.' She muses, 'I don't tell them what to do. I let them tell themselves what I\u2019m doing,' encapsulating her philosophy of misdirection and perception."
+  },
+  "beat_sheet_data": {
+   "all_is_lost": "Doris is extradited back to the U.S. Her reputation precedes her; no jeweler will let her in the door, and her legal fees have drained her stolen fortune. She faces a decade in prison, seemingly the end of her 60-year run. The legend of Doris Payne is over, replaced by the reality of an aging convict.",
+   "b_story": "The B Story introduces Detective Jean-Luc Miller, a young, ambitious Interpol agent tasked with tracking a series of high-end jewel thefts across Europe. His methodical, obsessive nature becomes a counterpoint to Doris's improvisational artistry, forming a cat-and-mouse dynamic that will span decades. His pursuit is not just professional, but deeply personal, driven by a desire to understand the 'Phantom Grandma'.",
+   "bad_guys_close_in": "Doris goes on the run, a thrilling chase across European borders. Miller and his team are always a step behind, closing the net. Doris uses disguises, fake passports, and sheer wit to evade capture. The tension culminates when she is cornered in West Berlin, but in a moment of brilliant improvisation, she swallows the diamond (or hides it in a coat lining) just before the police can find the evidence, ensuring her arrest but denying them the prize.",
+   "break_into_three": "Now in her 80s and out on parole, Doris is underestimated by everyone. The world sees a harmless great-grandmother. But beneath the facade, her mind is as sharp as ever. The desire for one last performance, not for money but to prove she still has the 'touch,' ignites, compelling her to walk into a high-end mall in Atlanta.",
+   "break_into_two": "Doris makes her decision. She leaves her small-town life behind, leaving a trail of baffled store owners and an increasingly agitated local police force. She sets her sights on the 'Big League,' packing a single elegant suitcase and buying a one-way ticket to Europe, determined to steal the legendary Monte Carlo Diamond.",
+   "catalyst": "Doris is cornered by a suspicious floor manager after a near-theft. Instead of running, she uses her wit and a 'charitable lady' persona, fabricating a tale of lost earrings for her 'sick aunt,' charming him into not only letting her go but apologizing for his 'mistake.' In this moment, she realizes she doesn't just want the jewelry\u2014she loves the performance, the power of control.",
+   "climax": "Doris enters a prestigious jewelry store. Detective Miller, now retired but still obsessed, watches from the shadows, sensing her presence. Doris performs a dazzling heist in broad daylight, not to keep the multi-million dollar necklace, but to prove she still possesses her legendary skill. She creates a diversion, overwhelming the clerks and security, allowing her to swap the genuine necklace with a high-quality fake right under the nose of a digital security system, a final, perfect act of misdirection. She doesn't run; she simply walks out, a ghost in plain sight.",
+   "dark_night_of_the_soul": "In prison, Doris reflects on her life. She's lost her freedom, her fortune, and the thrill of the chase. She questions if it was all worth it, contemplating the sacrifices she made and the loneliness of her chosen path. Yet, a flicker of her old fire remains, a quiet defiance in her eyes, as she observes the guards and fellow inmates, always looking for the 'tell'.",
+   "debate": "Doris grapples with the choice: continue her mundane life, bound by societal expectations and racial prejudice, or embrace the thrilling, dangerous path of a thief. She weighs the risk of prison against the allure of luxury, freedom, and the ultimate challenge of outsmarting the world. The image of her mother's weary hands contrasts sharply with the sparkle of a diamond.",
+   "final_image": "Doris is 'caught' for a minor shoplifting charge (a deliberate distraction to keep the police from looking for the real prize). The film ends with Doris in a courtroom, a faint, knowing smile playing on her lips, as she subtly adjusts a very real, very expensive diamond earring\u2014the true, personal prize from her final heist\u2014that the police completely missed. She hasn't just stolen jewels; she\u2019s stolen the legend, securing her place in history.",
+   "fun_and_games": "Doris travels across Europe\u2014Paris, Milan, London\u2014refining her 'Sleight of Hand' technique. We see montages of her living lavishly, charming jewelers like Monsieur Armand Dubois, and developing her signature move: asking to see five rings, then six, then four, weaving a web of confusion until a 10-carat diamond 'disappears' onto her finger. She makes connections with underworld figures like Lena Petrova, a shrewd fence, and revels in her newfound freedom and identity.",
+   "midpoint": "In Monte Carlo, Doris successfully lifts the diamond. However, for the first time, she is identified by a persistent Detective Miller, who has been tracking the 'Phantom Grandma's' unique modus operandi. The stakes shift dramatically from a game of greed and performance to a desperate game of survival and evasion.",
+   "opening_image": "1950s Cleveland. A young Doris Payne, in a borrowed, elegant dress, walks into a local jeweler. The world looks at her clothes, not her face, as she performs her first 'accidental' theft, overwhelming a clerk with requests until a small ring 'disappears'.",
+   "set_up": "We see Doris's constrained life in a working-class Black neighborhood of Cleveland. Her mother, Mama Rose, works tirelessly, emphasizing honesty and hard work. Doris feels trapped, yearning for beauty and freedom, often found poring over fashion magazines, dreaming of a life beyond her reach. She practices small 'tricks' to get what she wants, but they are minor, almost innocent.",
+   "theme_stated": "Doris, admiring her stolen ring in a cheap diner, overhears a conversation about how 'people only see what they expect to see.' She muses, 'I don't tell them what to do. I let them tell themselves what I\u2019m doing,' encapsulating her philosophy of misdirection and perception."
+  },
+  "bible_content": "# Project Bible: The Art of Being Invisible\n## Metadata\n- Genre: Biographical Crime Thriller with Heist & Comedy Elements\n- Logline: A brilliant Black woman from 1950s Cleveland transforms herself into an international jewel thief, using her sophisticated charm and a mastery of misdirection to outwit law enforcement across 60 years, all while chasing the ultimate performance: proving her legend.\n- Vibe: noir\n- Analysis Lens: market_viability\n\n## Synopsis\nFrom her humble beginnings in 1950s Cleveland, Doris Payne discovers a profound truth: by dressing in haute couture, she becomes invisible. Her 'accidental' first theft ignites a lifelong passion for the art of misdirection, not just for the jewels, but for the thrill of the performance. Leaving behind her small-town life, Doris embarks on a global odyssey, refining her 'sleight of hand' across Europe's most exclusive boutiques. Her ultimate target: The Monte Carlo Diamond. But her audacious success catches the eye of Interpol's relentless Detective Miller, turning her game of greed into a high-stakes chase for survival. After decades of evading capture, prison, and the relentless pursuit of Miller, an octogenarian Doris, underestimated and seemingly defeated, stages one final, audacious heist. This time, it's not for money, but to cement her legacy as the greatest jewel thief who ever lived, performing a grand illusion that fools everyone but herself.\n\n## NARRATIVE BEATS\n\n### OPENING IMAGE\n1950s Cleveland. A young Doris Payne, in a borrowed, elegant dress, walks into a local jeweler. The world looks at her clothes, not her face, as she performs her first 'accidental' theft, overwhelming a clerk with requests until a small ring 'disappears'.\n\n### THEME STATED\nDoris, admiring her stolen ring in a cheap diner, overhears a conversation about how 'people only see what they expect to see.' She muses, 'I don't tell them what to do. I let them tell themselves what I\u2019m doing,' encapsulating her philosophy of misdirection and perception.\n\n### SET UP\nWe see Doris's constrained life in a working-class Black neighborhood of Cleveland. Her mother, Mama Rose, works tirelessly, emphasizing honesty and hard work. Doris feels trapped, yearning for beauty and freedom, often found poring over fashion magazines, dreaming of a life beyond her reach. She practices small 'tricks' to get what she wants, but they are minor, almost innocent.\n\n### CATALYST\nDoris is cornered by a suspicious floor manager after a near-theft. Instead of running, she uses her wit and a 'charitable lady' persona, fabricating a tale of lost earrings for her 'sick aunt,' charming him into not only letting her go but apologizing for his 'mistake.' In this moment, she realizes she doesn't just want the jewelry\u2014she loves the performance, the power of control.\n\n### DEBATE\nDoris grapples with the choice: continue her mundane life, bound by societal expectations and racial prejudice, or embrace the thrilling, dangerous path of a thief. She weighs the risk of prison against the allure of luxury, freedom, and the ultimate challenge of outsmarting the world. The image of her mother's weary hands contrasts sharply with the sparkle of a diamond.\n\n### BREAK INTO TWO\nDoris makes her decision. She leaves her small-town life behind, leaving a trail of baffled store owners and an increasingly agitated local police force. She sets her sights on the 'Big League,' packing a single elegant suitcase and buying a one-way ticket to Europe, determined to steal the legendary Monte Carlo Diamond.\n\n### B STORY\nThe B Story introduces Detective Jean-Luc Miller, a young, ambitious Interpol agent tasked with tracking a series of high-end jewel thefts across Europe. His methodical, obsessive nature becomes a counterpoint to Doris's improvisational artistry, forming a cat-and-mouse dynamic that will span decades. His pursuit is not just professional, but deeply personal, driven by a desire to understand the 'Phantom Grandma'.\n\n### FUN AND GAMES\nDoris travels across Europe\u2014Paris, Milan, London\u2014refining her 'Sleight of Hand' technique. We see montages of her living lavishly, charming jewelers like Monsieur Armand Dubois, and developing her signature move: asking to see five rings, then six, then four, weaving a web of confusion until a 10-carat diamond 'disappears' onto her finger. She makes connections with underworld figures like Lena Petrova, a shrewd fence, and revels in her newfound freedom and identity.\n\n### MIDPOINT\nIn Monte Carlo, Doris successfully lifts the diamond. However, for the first time, she is identified by a persistent Detective Miller, who has been tracking the 'Phantom Grandma's' unique modus operandi. The stakes shift dramatically from a game of greed and performance to a desperate game of survival and evasion.\n\n### BAD GUYS CLOSE IN\nDoris goes on the run, a thrilling chase across European borders. Miller and his team are always a step behind, closing the net. Doris uses disguises, fake passports, and sheer wit to evade capture. The tension culminates when she is cornered in West Berlin, but in a moment of brilliant improvisation, she swallows the diamond (or hides it in a coat lining) just before the police can find the evidence, ensuring her arrest but denying them the prize.\n\n### ALL IS LOST\nDoris is extradited back to the U.S. Her reputation precedes her; no jeweler will let her in the door, and her legal fees have drained her stolen fortune. She faces a decade in prison, seemingly the end of her 60-year run. The legend of Doris Payne is over, replaced by the reality of an aging convict.\n\n### DARK NIGHT OF THE SOUL\nIn prison, Doris reflects on her life. She's lost her freedom, her fortune, and the thrill of the chase. She questions if it was all worth it, contemplating the sacrifices she made and the loneliness of her chosen path. Yet, a flicker of her old fire remains, a quiet defiance in her eyes, as she observes the guards and fellow inmates, always looking for the 'tell'.\n\n### BREAK INTO THREE\nNow in her 80s and out on parole, Doris is underestimated by everyone. The world sees a harmless great-grandmother. But beneath the facade, her mind is as sharp as ever. The desire for one last performance, not for money but to prove she still has the 'touch,' ignites, compelling her to walk into a high-end mall in Atlanta.\n\n### CLIMAX\nDoris enters a prestigious jewelry store. Detective Miller, now retired but still obsessed, watches from the shadows, sensing her presence. Doris performs a dazzling heist in broad daylight, not to keep the multi-million dollar necklace, but to prove she still possesses her legendary skill. She creates a diversion, overwhelming the clerks and security, allowing her to swap the genuine necklace with a high-quality fake right under the nose of a digital security system, a final, perfect act of misdirection. She doesn't run; she simply walks out, a ghost in plain sight.\n\n### FINAL IMAGE\nDoris is 'caught' for a minor shoplifting charge (a deliberate distraction to keep the police from looking for the real prize). The film ends with Doris in a courtroom, a faint, knowing smile playing on her lips, as she subtly adjusts a very real, very expensive diamond earring\u2014the true, personal prize from her final heist\u2014that the police completely missed. She hasn't just stolen jewels; she\u2019s stolen the legend, securing her place in history.\n\n---\n## KEY CAST & PROFILES\n\n**DORIS PAYNE**\nROLE: The Phantom Grandma, Master Thief (Protagonist)\nDESCRIPTION: (1950s) A striking Black woman in her early 20s, slender but with a commanding presence. Her eyes, a deep, intelligent brown, hold a mischievous glint. She favors meticulously tailored couture dresses and sharp accessories that exude an effortless elegance, designed to draw attention away from her actions and onto her impeccable style. (Later) An elegant Black woman in her 80s, still sharp and spry, with impeccably styled silver hair and a wardrobe that, while more subdued, still hints at her sophisticated past.\n\n\n**DETECTIVE JEAN-LUC MILLER**\nROLE: The Obsessed Hunter, Interpol Agent (Antagonist)\nDESCRIPTION: A Caucasian man, in his late 30s during Doris's European escapades, with a lean, athletic build and piercing blue eyes that miss nothing. His dark brown hair is always neatly combed. He dresses in practical, well-tailored suits, reflecting his methodical and relentless nature. By the climax, he's in his late 70s, retired, with a slightly stooped posture but the same intense gaze, still meticulously dressed, albeit in more casual but quality attire.\n\n\n**MAMA ROSE PAYNE**\nROLE: Doris's Conscientious Mother\nDESCRIPTION: A Black woman in her late 40s/early 50s in the 1950s, with a sturdy build and kind, weary brown eyes. Her hair is often tied back in a practical bun or scarf. She wears simple, well-maintained house dresses and aprons, reflecting her hardworking, God-fearing nature and her rootedness in Cleveland, embodying the traditional life Doris seeks to escape.\n\n\n**MONSIEUR ARMAND DUBOIS**\nROLE: The Pompous Parisian Jeweler\nDESCRIPTION: A portly Caucasian man in his late 50s, with thinning grey hair, a neatly trimmed mustache, and sharp, calculating hazel eyes. He is impeccably dressed in bespoke three-piece suits, complete with a pocket square and a gold watch chain, radiating an air of old-world European wealth and a touch of condescension towards his clientele.\n\n\n**LENA PETROVA**\nROLE: The Shrewd European Fence\nDESCRIPTION: An Eastern European woman in her early 60s, with a wiry frame, sharp features, and intelligent, knowing green eyes. Her silver hair is styled in a severe, elegant bob. She favors dark, architectural clothing\u2014expensive but understated\u2014and chunky, avant-garde jewelry, signaling her position in the sophisticated underworld.\n\n\n**OFFICER BEN CARTER**\nROLE: The Greenhorn Cleveland Beat Cop\nDESCRIPTION: A young Caucasian man in his early 20s, fresh-faced with a stocky build and earnest blue eyes. He wears a crisp, slightly-too-large police uniform, reflecting his recent induction into the force. He is well-meaning but easily flustered, representing the provincial world Doris leaves behind.\n\n\n",
+  "characters": [
+   {
+    "anchor_url": "https://firebasestorage.googleapis.com/v0/b/arc-studio-box.firebasestorage.app/o/character_anchors%2Fproject_1dba5371_Doris%20Payne_1773015740828.jpg?alt=media&token=43ade075-6a77-44f7-8272-e168c8166ce7",
+    "description": "(1950s) A striking Black woman in her early 20s, slender but with a commanding presence. Her eyes, a deep, intelligent brown, hold a mischievous glint. She favors meticulously tailored couture dresses and sharp accessories that exude an effortless elegance, designed to draw attention away from her actions and onto her impeccable style. (Later) An elegant Black woman in her 80s, still sharp and spry, with impeccably styled silver hair and a wardrobe that, while more subdued, still hints at her sophisticated past.",
+    "name": "Doris Payne",
+    "role": "The Phantom Grandma, Master Thief (Protagonist)"
+   },
+   {
+    "anchor_url": "https://firebasestorage.googleapis.com/v0/b/arc-studio-box.firebasestorage.app/o/character_anchors%2Fproject_1dba5371_Detective%20Jean-Luc%20Miller_1775086447681.jpg?alt=media&token=b26e4397-5f2e-4fd3-8e6a-a5c0646defba",
+    "description": "A Caucasian man, in his late 30s during Doris's European escapades, with a lean, athletic build and piercing blue eyes that miss nothing. His dark brown hair is always neatly combed. He dresses in practical, well-tailored suits, reflecting his methodical and relentless nature. By the climax, he's in his late 70s, retired, with a slightly stooped posture but the same intense gaze, still meticulously dressed, albeit in more casual but quality attire.",
+    "name": "Detective Jean-Luc Miller",
+    "role": "The Obsessed Hunter, Interpol Agent (Antagonist)"
+   },
+   {
+    "anchor_url": "https://firebasestorage.googleapis.com/v0/b/arc-studio-box.firebasestorage.app/o/character_anchors%2Fproject_1dba5371_Mama%20Rose%20Payne_1797446706190.jpg?alt=media&token=0b2bd02d-2322-4798-a45c-9d6bcd8735c5",
+    "description": "A Black woman in her late 40s/early 50s in the 1950s, with a sturdy build and kind, weary brown eyes. Her hair is often tied back in a practical bun or scarf. She wears simple, well-maintained house dresses and aprons, reflecting her hardworking, God-fearing nature and her rootedness in Cleveland, embodying the traditional life Doris seeks to escape.",
+    "name": "Mama Rose Payne",
+    "role": "Doris's Conscientious Mother"
+   },
+   {
+    "anchor_url": "https://firebasestorage.googleapis.com/v0/b/arc-studio-box.firebasestorage.app/o/character_anchors%2Fproject_1dba5371_Monsieur%20Armand%20Dubois_1797446747873.jpg?alt=media&token=4ce51ce6-9e00-467f-b082-3a682316d7c5",
+    "description": "A portly Caucasian man in his late 50s, with thinning grey hair, a neatly trimmed mustache, and sharp, calculating hazel eyes. He is impeccably dressed in bespoke three-piece suits, complete with a pocket square and a gold watch chain, radiating an air of old-world European wealth and a touch of condescension towards his clientele.",
+    "name": "Monsieur Armand Dubois",
+    "role": "The Pompous Parisian Jeweler"
+   },
+   {
+    "anchor_url": "https://firebasestorage.googleapis.com/v0/b/arc-studio-box.firebasestorage.app/o/character_anchors%2Fproject_1dba5371_Lena%20Petrova_1797446656617.jpg?alt=media&token=7a494846-c8ab-4848-899b-355eb1b17ef4",
+    "description": "An Eastern European woman in her early 60s, with a wiry frame, sharp features, and intelligent, knowing green eyes. Her silver hair is styled in a severe, elegant bob. She favors dark, architectural clothing\u2014expensive but understated\u2014and chunky, avant-garde jewelry, signaling her position in the sophisticated underworld.",
+    "name": "Lena Petrova",
+    "role": "The Shrewd European Fence"
+   },
+   {
+    "anchor_url": "https://firebasestorage.googleapis.com/v0/b/arc-studio-box.firebasestorage.app/o/character_anchors%2Fproject_1dba5371_Officer%20Ben%20Carter_1797446764955.jpg?alt=media&token=b7c0c42b-64a4-4586-ac12-c53a324a71f7",
+    "description": "A young Caucasian man in his early 20s, fresh-faced with a stocky build and earnest blue eyes. He wears a crisp, slightly-too-large police uniform, reflecting his recent induction into the force. He is well-meaning but easily flustered, representing the provincial world Doris leaves behind.",
+    "name": "Officer Ben Carter",
+    "role": "The Greenhorn Cleveland Beat Cop"
+   }
+  ],
+  "created_at": "2026-03-09T00:19:56.579Z",
+  "genre": "Biographical Crime Thriller with Heist & Comedy Elements",
+  "id": "project_1dba5371",
+  "insights": {
+   "ai_feedback_messages": [
+    "[AI] 1.  **Introduction of Persona and \"Invisibility\" (Setup):** The scene masterfully establishes Doris's core method. Her entrance, marked by the \"borrowed, elegant dress\" that \"radiates an air of untouchable sophistication,\" immediately contrasts with the \"1950s Cleveland\" setting and her presumed socio-economic background. This sophisticated facade acts as her first layer of misdirection, causing the Clerk to perceive her not as \"a young Black woman from the neighborhood\" but as \"a potential high-roller, a woman of means.\" This aligns perfectly with the Master Blueprint's logline: \"dressing in haute couture, she becomes invisible\" (to her true identity and intentions).\n\n2.  **Verbal and Behavioral Misdirection (Cause-and-Effect):** Doris's dialogue and actions are meticulously crafted to manipulate the Clerk. Her request for \"something truly unique\" for a discerning \"aunt\" establishes a believable pretext while simultaneously giving her license to be particular. Her dismissive wave and request for \"less ostentatious\" pieces, coupled with her \"surgical precision\" in examining items, forces the Clerk to present an ever-increasing array of jewelry. Each compliment and question about provenance further engages and distracts him, ensuring his focus is on her persona and his service, not on the individual pieces or the growing pile on the counter. This directly demonstrates her \"mastery of misdirection\" as outlined in the logline.\n\n3.  **The \"Accidental\" First Theft (Climax of Scene, Inciting Incident):** The moment the \"small, unassuming DIAMOND RING vanishes... a magician's trick performed with casual grace\" is the scene's payoff and the project's inciting incident. The narrative logic clearly shows how Doris's setup (persona, misdirection, overwhelming the Clerk with choices) directly causes the opportunity for the theft. The Clerk's attention is \"fixed on her face, on her discerning gaze, on the next tray he's about to retrieve,\" making him oblivious to her \"long, elegant fingers\" performing the sleight of hand. This act ignites her \"lifelong passion for the art of misdirection\" and marks her transformation into a thief, as detailed in the synopsis.\n\n4.  **Successful Escape and Confirmation of Method (Payoff and Thematic Reinforcement):** Doris's exit, with a \"dazzling smile\" and \"regal nod,\" reinforces her successful performance. The Clerk, \"flustered but still charmed,\" remains oblivious, his focus still on the \"beautiful dress, not the empty space where a ring once lay.\" This moment solidifies the theme of \"invisibility\" \u2013 her true actions are unseen because her persona is so compelling. The final shot of Doris walking away with \"a faint, almost imperceptible smirk\" and the ring \"securely on her finger,\" catching the sun, serves as the ultimate payoff. It confirms her success, hints at the thrill she experiences, and subtly suggests that this is just the beginning of her journey as a master thief, effectively setting up the entire premise of \"The Art of Being Invisible.\"",
+    "[AI] 1. **Internal vs. External Physicality Disconnect**: Doris is described as having \"steady\" breathing and a \"poised\" body immediately alongside a \"pounding\" heart. While this is meant to show hidden tension beneath a cool facade, combining these traits in close succession creates a visual contradiction on screen. Clearly delineating her visible external composure from her hidden internal anxiety improves the cause-and-effect readability for the scene.\n\n2. **Unclear Trigger for Emotional Shift**: The cause-and-effect relationship between Diner Man 1's dialogue and Doris's emotional reaction lacks clear contextual grounding. She smirks at the idea of people seeing a \"hardworking man,\" but loses her composure and shifts to \"resolve\" when he mentions seeing a \"criminal.\" Without a prior setup of her specific stakes or objective in this scene, the exact reason this specific word triggers such a dramatic shift in her demeanor remains obscure.\n\n3. **Unrealized Setup of the Counter Dialogue**: Two men are established at the counter as being \"riled up for no particular reason,\" but only one speaks in an unprompted mini-monologue. Giving the second man a quick reaction or establishing the immediate cause of their debate would make their thematic dialogue feel like an organic environmental catalyst rather than a convenient vehicle to deliver exposition for Doris's benefit."
+   ],
+   "logic_score": 85,
+   "scene_dynamics": {
+    "analysis_summary": "The scene begins with a controlled sense of internal tension beneath Doris's calm surface. The entrance of overheard dialogue from two agitated diner patrons acts as the primary tension driver. The dynamic peaks when the dialogue hits on themes of perception and criminality, directly threatening Doris's composure before she consciously suppresses her reaction and steeling her resolve.",
+    "critique": "1. **Internal vs. External Physicality Disconnect**: Doris is described as having \"steady\" breathing and a \"poised\" body immediately alongside a \"pounding\" heart. While this is meant to show hidden tension beneath a cool facade, combining these traits in close succession creates a visual contradiction on screen. Clearly delineating her visible external composure from her hidden internal anxiety improves the cause-and-effect readability for the scene.\n\n2. **Unclear Trigger for Emotional Shift**: The cause-and-effect relationship between Diner Man 1's dialogue and Doris's emotional reaction lacks clear contextual grounding. She smirks at the idea of people seeing a \"hardworking man,\" but loses her composure and shifts to \"resolve\" when he mentions seeing a \"criminal.\" Without a prior setup of her specific stakes or objective in this scene, the exact reason this specific word triggers such a dramatic shift in her demeanor remains obscure.\n\n3. **Unrealized Setup of the Counter Dialogue**: Two men are established at the counter as being \"riled up for no particular reason,\" but only one speaks in an unprompted mini-monologue. Giving the second man a quick reaction or establishing the immediate cause of their debate would make their thematic dialogue feel like an organic environmental catalyst rather than a convenient vehicle to deliver exposition for Doris's benefit.",
+    "milestones": [
+     {
+      "description": "Doris projects calm confidence, but her pounding heart reveals underlying danger or anxiety.",
+      "index": 2,
+      "label": "Hidden Anxiety"
+     },
+     {
+      "description": "Two agitated men create a volatile atmosphere in the quiet diner.",
+      "index": 6,
+      "label": "Counter Disturbance"
+     },
+     {
+      "description": "Diner Man 1 utters 'criminal', immediately piercing Doris's facade and killing her smirk.",
+      "index": 14,
+      "label": "The 'Criminal' Catalyst"
+     },
+     {
+      "description": "Doris suppresses her reaction, collecting herself with quiet determination.",
+      "index": 18,
+      "label": "Steeled Resolve"
+     }
+    ],
+    "score": 85,
+    "tension_curve": [
+     25,
+     30,
+     35,
+     35,
+     40,
+     45,
+     50,
+     52,
+     58,
+     62,
+     68,
+     72,
+     78,
+     82,
+     88,
+     82,
+     75,
+     68,
+     60,
+     55
+    ],
+    "verdict": "A subtle, character-driven micro-spike driven by subconscious threat perception."
+   }
+  },
+  "logline": "A brilliant Black woman from 1950s Cleveland transforms herself into an international jewel thief, using her sophisticated charm and a mastery of misdirection to outwit law enforcement across 60 years, all while chasing the ultimate performance: proving her legend.",
+  "mode": "explorer",
+  "persona": "market_viability",
+  "poster_url": "https://firebasestorage.googleapis.com/v0/b/arc-studio-box.firebasestorage.app/o/posters%2Fproject_1dba5371_initial.jpg?alt=media&token=a2c26826-757e-4c0b-8c28-7e44c20758aa",
+  "registration": {
+   "author_name": "Akil Bjorn",
+   "contact_info": "914-319-2597",
+   "copyright_year": "2026",
+   "wga_number": ""
+  },
+  "source_material": "## NARRATIVE BEATS\n\n### OPENING IMAGE\n1950s Cleveland. A young Doris Payne, in a borrowed, elegant dress, walks into a local jeweler. The world looks at her clothes, not her face, as she performs her first 'accidental' theft, overwhelming a clerk with requests until a small ring 'disappears'.\n\n### THEME STATED\nDoris, admiring her stolen ring in a cheap diner, overhears a conversation about how 'people only see what they expect to see.' She muses, 'I don't tell them what to do. I let them tell themselves what I\u2019m doing,' encapsulating her philosophy of misdirection and perception.\n\n### SET UP\nWe see Doris's constrained life in a working-class Black neighborhood of Cleveland. Her mother, Mama Rose, works tirelessly, emphasizing honesty and hard work. Doris feels trapped, yearning for beauty and freedom, often found poring over fashion magazines, dreaming of a life beyond her reach. She practices small 'tricks' to get what she wants, but they are minor, almost innocent.\n\n### CATALYST\nDoris is cornered by a suspicious floor manager after a near-theft. Instead of running, she uses her wit and a 'charitable lady' persona, fabricating a tale of lost earrings for her 'sick aunt,' charming him into not only letting her go but apologizing for his 'mistake.' In this moment, she realizes she doesn't just want the jewelry\u2014she loves the performance, the power of control.\n\n### DEBATE\nDoris grapples with the choice: continue her mundane life, bound by societal expectations and racial prejudice, or embrace the thrilling, dangerous path of a thief. She weighs the risk of prison against the allure of luxury, freedom, and the ultimate challenge of outsmarting the world. The image of her mother's weary hands contrasts sharply with the sparkle of a diamond.\n\n### BREAK INTO TWO\nDoris makes her decision. She leaves her small-town life behind, leaving a trail of baffled store owners and an increasingly agitated local police force. She sets her sights on the 'Big League,' packing a single elegant suitcase and buying a one-way ticket to Europe, determined to steal the legendary Monte Carlo Diamond.\n\n### B STORY\nThe B Story introduces Detective Jean-Luc Miller, a young, ambitious Interpol agent tasked with tracking a series of high-end jewel thefts across Europe. His methodical, obsessive nature becomes a counterpoint to Doris's improvisational artistry, forming a cat-and-mouse dynamic that will span decades. His pursuit is not just professional, but deeply personal, driven by a desire to understand the 'Phantom Grandma'.\n\n### FUN AND GAMES\nDoris travels across Europe\u2014Paris, Milan, London\u2014refining her 'Sleight of Hand' technique. We see montages of her living lavishly, charming jewelers like Monsieur Armand Dubois, and developing her signature move: asking to see five rings, then six, then four, weaving a web of confusion until a 10-carat diamond 'disappears' onto her finger. She makes connections with underworld figures like Lena Petrova, a shrewd fence, and revels in her newfound freedom and identity.\n\n### MIDPOINT\nIn Monte Carlo, Doris successfully lifts the diamond. However, for the first time, she is identified by a persistent Detective Miller, who has been tracking the 'Phantom Grandma's' unique modus operandi. The stakes shift dramatically from a game of greed and performance to a desperate game of survival and evasion.\n\n### BAD GUYS CLOSE IN\nDoris goes on the run, a thrilling chase across European borders. Miller and his team are always a step behind, closing the net. Doris uses disguises, fake passports, and sheer wit to evade capture. The tension culminates when she is cornered in West Berlin, but in a moment of brilliant improvisation, she swallows the diamond (or hides it in a coat lining) just before the police can find the evidence, ensuring her arrest but denying them the prize.\n\n### ALL IS LOST\nDoris is extradited back to the U.S. Her reputation precedes her; no jeweler will let her in the door, and her legal fees have drained her stolen fortune. She faces a decade in prison, seemingly the end of her 60-year run. The legend of Doris Payne is over, replaced by the reality of an aging convict.\n\n### DARK NIGHT OF THE SOUL\nIn prison, Doris reflects on her life. She's lost her freedom, her fortune, and the thrill of the chase. She questions if it was all worth it, contemplating the sacrifices she made and the loneliness of her chosen path. Yet, a flicker of her old fire remains, a quiet defiance in her eyes, as she observes the guards and fellow inmates, always looking for the 'tell'.\n\n### BREAK INTO THREE\nNow in her 80s and out on parole, Doris is underestimated by everyone. The world sees a harmless great-grandmother. But beneath the facade, her mind is as sharp as ever. The desire for one last performance, not for money but to prove she still has the 'touch,' ignites, compelling her to walk into a high-end mall in Atlanta.\n\n### CLIMAX\nDoris enters a prestigious jewelry store. Detective Miller, now retired but still obsessed, watches from the shadows, sensing her presence. Doris performs a dazzling heist in broad daylight, not to keep the multi-million dollar necklace, but to prove she still possesses her legendary skill. She creates a diversion, overwhelming the clerks and security, allowing her to swap the genuine necklace with a high-quality fake right under the nose of a digital security system, a final, perfect act of misdirection. She doesn't run; she simply walks out, a ghost in plain sight.\n\n### FINAL IMAGE\nDoris is 'caught' for a minor shoplifting charge (a deliberate distraction to keep the police from looking for the real prize). The film ends with Doris in a courtroom, a faint, knowing smile playing on her lips, as she subtly adjusts a very real, very expensive diamond earring\u2014the true, personal prize from her final heist\u2014that the police completely missed. She hasn't just stolen jewels; she\u2019s stolen the legend, securing her place in history.\n\n---\n## KEY CAST & PROFILES\n\n**DORIS PAYNE**\nROLE: The Phantom Grandma, Master Thief (Protagonist)\nDESCRIPTION: (1950s) A striking Black woman in her early 20s, slender but with a commanding presence. Her eyes, a deep, intelligent brown, hold a mischievous glint. She favors meticulously tailored couture dresses and sharp accessories that exude an effortless elegance, designed to draw attention away from her actions and onto her impeccable style. (Later) An elegant Black woman in her 80s, still sharp and spry, with impeccably styled silver hair and a wardrobe that, while more subdued, still hints at her sophisticated past.\n\n\n**DETECTIVE JEAN-LUC MILLER**\nROLE: The Obsessed Hunter, Interpol Agent (Antagonist)\nDESCRIPTION: A Caucasian man, in his late 30s during Doris's European escapades, with a lean, athletic build and piercing blue eyes that miss nothing. His dark brown hair is always neatly combed. He dresses in practical, well-tailored suits, reflecting his methodical and relentless nature. By the climax, he's in his late 70s, retired, with a slightly stooped posture but the same intense gaze, still meticulously dressed, albeit in more casual but quality attire.\n\n\n**MAMA ROSE PAYNE**\nROLE: Doris's Conscientious Mother\nDESCRIPTION: A Black woman in her late 40s/early 50s in the 1950s, with a sturdy build and kind, weary brown eyes. Her hair is often tied back in a practical bun or scarf. She wears simple, well-maintained house dresses and aprons, reflecting her hardworking, God-fearing nature and her rootedness in Cleveland, embodying the traditional life Doris seeks to escape.\n\n\n**MONSIEUR ARMAND DUBOIS**\nROLE: The Pompous Parisian Jeweler\nDESCRIPTION: A portly Caucasian man in his late 50s, with thinning grey hair, a neatly trimmed mustache, and sharp, calculating hazel eyes. He is impeccably dressed in bespoke three-piece suits, complete with a pocket square and a gold watch chain, radiating an air of old-world European wealth and a touch of condescension towards his clientele.\n\n\n**LENA PETROVA**\nROLE: The Shrewd European Fence\nDESCRIPTION: An Eastern European woman in her early 60s, with a wiry frame, sharp features, and intelligent, knowing green eyes. Her silver hair is styled in a severe, elegant bob. She favors dark, architectural clothing\u2014expensive but understated\u2014and chunky, avant-garde jewelry, signaling her position in the sophisticated underworld.\n\n\n**OFFICER BEN CARTER**\nROLE: The Greenhorn Cleveland Beat Cop\nDESCRIPTION: A young Caucasian man in his early 20s, fresh-faced with a stocky build and earnest blue eyes. He wears a crisp, slightly-too-large police uniform, reflecting his recent induction into the force. He is well-meaning but easily flustered, representing the provincial world Doris leaves behind.\n\n\n",
+  "synopsis": "From her humble beginnings in 1950s Cleveland, Doris Payne discovers a profound truth: by dressing in haute couture, she becomes invisible. Her 'accidental' first theft ignites a lifelong passion for the art of misdirection, not just for the jewels, but for the thrill of the performance. Leaving behind her small-town life, Doris embarks on a global odyssey, refining her 'sleight of hand' across Europe's most exclusive boutiques. Her ultimate target: The Monte Carlo Diamond. But her audacious success catches the eye of Interpol's relentless Detective Miller, turning her game of greed into a high-stakes chase for survival. After decades of evading capture, prison, and the relentless pursuit of Miller, an octogenarian Doris, underestimated and seemingly defeated, stages one final, audacious heist. This time, it's not for money, but to cement her legacy as the greatest jewel thief who ever lived, performing a grand illusion that fools everyone but herself.",
+  "teaser_url": "https://storage.googleapis.com/arc-studio-box.firebasestorage.app/teasers/teaser_v1_ChdPZFlpYTZfYkJybi1qckVQd3VUZGlRURIXT2RZaWE2X2JCcm4tanJFUHd1VGRpUVE_1797445178.mp4",
+  "title": "The Art of Being Invisible",
+  "vibe": "noir"
+ },
+ "shares": [
+  {
+   "allow_download": false,
+   "created_at": "2026-04-02T12:19:25.448Z",
+   "events": [],
+   "expires_at": "2026-04-09T12:19:25.994686Z",
+   "hash": "SD5JR6mAJ1K3",
+   "is_revoked": true,
+   "project_id": "project_1dba5371",
+   "project_title": "The Art of Being Invisible",
+   "recipient": "Kevin Fong",
+   "unique_devices": [],
+   "universe_id": "universe_395edc76",
+   "view_count": 0
+  },
+  {
+   "allow_download": false,
+   "created_at": "2026-04-02T12:15:13.488Z",
+   "events": [
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T13:08:59.247Z",
+     "type": "read_script",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:15:20.813Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 75
+     },
+     "timestamp": "2026-04-02T13:08:57.483Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:52:58.293Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 25
+     },
+     "timestamp": "2026-04-02T12:15:21.883Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 25
+     },
+     "timestamp": "2026-04-02T13:00:09.333Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T13:02:28.223Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T13:02:29.400Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:30:33.461Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:15:24.244Z",
+     "type": "read_script",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 100
+     },
+     "timestamp": "2026-04-02T13:08:57.736Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 100
+     },
+     "timestamp": "2026-04-02T13:00:09.914Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:56:33.139Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:52:57.448Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 100
+     },
+     "timestamp": "2026-04-02T12:15:26.597Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:15:20.486Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 50
+     },
+     "timestamp": "2026-04-02T13:08:56.965Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 50
+     },
+     "timestamp": "2026-04-02T12:15:22.128Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:30:32.647Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    }
+   ],
+   "expires_at": "2026-04-09T12:15:14.104113Z",
+   "hash": "WV84lDp8bliA",
+   "is_revoked": false,
+   "project_id": "project_1dba5371",
+   "project_title": "The Art of Being Invisible",
+   "recipient": "Kevin Fong",
+   "unique_devices": [
+    "dev_uququr17ne9"
+   ],
+   "universe_id": "universe_395edc76",
+   "view_count": 18
+  },
+  {
+   "allow_download": false,
+   "created_at": "2026-04-02T12:09:19.812Z",
+   "events": [
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:09:55.481Z",
+     "type": "read_script",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 75
+     },
+     "timestamp": "2026-04-02T12:09:52.610Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 25
+     },
+     "timestamp": "2026-04-02T12:09:36.164Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:09:33.032Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 50
+     },
+     "timestamp": "2026-04-02T12:09:48.422Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T12:09:33.473Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_uququr17ne9",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 100
+     },
+     "timestamp": "2026-04-02T12:09:54.140Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    }
+   ],
+   "expires_at": "2026-04-09T12:09:20.460306Z",
+   "hash": "ZnPW6Y1Md5I4",
+   "is_revoked": false,
+   "project_id": "project_1dba5371",
+   "project_title": "The Art of Being Invisible",
+   "recipient": "Kevin Fong",
+   "unique_devices": [
+    "dev_uququr17ne9"
+   ],
+   "universe_id": "universe_395edc76",
+   "view_count": 4
+  },
+  {
+   "allow_download": false,
+   "created_at": "2026-04-02T02:17:24.104Z",
+   "events": [
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 100
+     },
+     "timestamp": "2026-04-02T02:17:50.724Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T02:17:38.730Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 50
+     },
+     "timestamp": "2026-04-02T02:17:48.919Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T02:17:37.901Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 25
+     },
+     "timestamp": "2026-04-02T02:17:48.023Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    }
+   ],
+   "expires_at": "2026-04-09T02:17:24.014522Z",
+   "hash": "ONNvuFcRX06b",
+   "is_revoked": false,
+   "project_id": "project_1dba5371",
+   "project_title": "The Art of Being Invisible",
+   "recipient": "Kevin Fong",
+   "unique_devices": [
+    "dev_mc41knc4xns"
+   ],
+   "universe_id": "universe_395edc76",
+   "view_count": 4
+  },
+  {
+   "allow_download": false,
+   "created_at": "2026-04-02T02:07:38.294Z",
+   "events": [
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 25
+     },
+     "timestamp": "2026-04-02T02:08:00.315Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 50
+     },
+     "timestamp": "2026-04-02T02:08:01.579Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T02:08:09.251Z",
+     "type": "read_script",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T02:07:54.431Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {
+      "depth": 100
+     },
+     "timestamp": "2026-04-02T02:08:04.295Z",
+     "type": "scroll_depth",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    },
+    {
+     "device_id": "dev_mc41knc4xns",
+     "ip": "reader-1",
+     "metadata": {},
+     "timestamp": "2026-04-02T02:07:54.769Z",
+     "type": "view",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+    }
+   ],
+   "expires_at": "2026-04-09T02:07:38.201198Z",
+   "hash": "JXlZosrtsFEt",
+   "is_revoked": false,
+   "project_id": "project_1dba5371",
+   "project_title": "The Art of Being Invisible",
+   "recipient": "Kevin Fong",
+   "unique_devices": [
+    "dev_mc41knc4xns"
+   ],
+   "universe_id": "universe_395edc76",
+   "view_count": 4
+  }
+ ],
+ "snapshot_at": "2026-12-30T18:05:41Z",
+ "snapshots": [
+  {
+   "created_at": "2026-04-02T14:48:47.172Z",
+   "id": "FyMPpM9tcRK7lYvOQwHT",
+   "name": "Test save"
+  }
+ ]
+}

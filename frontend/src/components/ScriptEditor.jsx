@@ -10,7 +10,8 @@ import PricingModal from './PricingModal';
 import MilestoneModal from './MilestoneModal';
 import ContextualHelp from './ContextualHelp';
 import { db, auth } from '../firebase';
-import { doc, setDoc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, onSnapshot } from '../firestore';
+import { IS_DEMO } from '../demo/demo';
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
@@ -700,6 +701,11 @@ const ScriptEditor = ({ universeId, projectId }) => {
       const data = await response.json();
       
       // Basic validation to ensure we have at least some data to display
+      if (!data && IS_DEMO) {
+          // Demo: no saved macro audit for this project yet — leave the panel idle.
+          setMacroAuditResult(null);
+          return;
+      }
       if (!data || (!data.structural_integrity_score && !data.full_audit_report)) {
           throw new Error('Audit engine returned empty results. Try adding more content.');
       }
@@ -819,7 +825,7 @@ const ScriptEditor = ({ universeId, projectId }) => {
   const activeFormat = blocks.find(b => b.id === focusedBlockId)?.type || 'Action';
 
   return (
-    <div className="flex h-screen bg-black overflow-hidden selection:bg-arc-teal/30 font-sans">
+    <div data-demo="editor" className="flex h-screen bg-black overflow-hidden selection:bg-arc-teal/30 font-sans">
       <PricingModal 
         isOpen={isPricingModalOpen} 
         onClose={() => setIsPricingModalOpen(false)} 
@@ -862,13 +868,13 @@ const ScriptEditor = ({ universeId, projectId }) => {
           </div>
 
           <div className="flex items-center gap-6">
-            <button 
+            {!IS_DEMO && (<button 
                 onClick={() => navigate('/billing')}
                 className="flex items-center gap-2 px-4 py-2 hover:bg-arc-teal/10 rounded-full border border-arc-teal/20 transition-all text-arc-teal hover:text-white"
             >
                 <CreditCard className="w-3 h-3" />
                 <span className="text-[9px] font-black uppercase tracking-widest">Upgrade Plan</span>
-            </button>
+            </button>)}
             <div className="flex flex-col items-end">
                 <span className={`text-[8px] font-black uppercase tracking-widest ${isSaved ? 'text-gray-700' : 'text-arc-orange animate-pulse'}`}>
                     {isSaving ? 'Synchronizing...' : isSaved ? 'Asset Integrity: Verified' : 'Unsaved Changes'}

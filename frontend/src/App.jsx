@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, db } from './firebase';
-import { collectionGroup, query, where, getDocs, limit } from 'firebase/firestore';
+import { collectionGroup, query, where, getDocs, limit } from './firestore';
 
 // Pages
 import OnboardingScreen from './pages/OnboardingScreen'; // Keep if used elsewhere, otherwise remove
@@ -22,6 +22,8 @@ import ManuscriptUpload from './pages/ManuscriptUpload';
 import BugFeatureDashboard from './pages/BugFeatureDashboard';
 import PublicCoverage from './pages/PublicCoverage';
 import NotFoundPage from './pages/NotFoundPage';
+import DemoTour from './demo/DemoTour';
+import { IS_DEMO } from './demo/demo';
 import './index.css';
 
 // This checks if the user has completed onboarding or has projects
@@ -41,11 +43,12 @@ const checkUserOnboardingStatus = async (user) => {
 };
 
 const ProtectedRoute = ({ children }) => {
-    const [isAuthenticated, setIsAuthenticated] = useState(null);
+    const [isAuthenticated, setIsAuthenticated] = useState(IS_DEMO ? true : null);
     const navigate = useNavigate();
     const location = useLocation();
 
     useEffect(() => {
+        if (IS_DEMO) return;
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             if (user) {
                 setIsAuthenticated(true);
@@ -111,7 +114,10 @@ function App() {
     return (
         <Router>
             <div className="App bg-obsidian-black min-h-screen text-white font-sans">
+                <DemoTour />
                 <Routes>
+                    {/* Demo sandbox — no sign-in, in-memory (see DEMO_SPEC.md) */}
+                    <Route path="/demo" element={<Dashboard />} />
                     {/* Public Routes */}
                     <Route path="/" element={<LandingPage />} />
                     <Route path="/login" element={<LoginScreen />} />

@@ -20,7 +20,22 @@ const app = initializeApp(firebaseConfig);
 
 // Initialize Cloud Firestore and get a reference to the service
 const db = getFirestore(app);
-const auth = getAuth(app);
+const realAuth = getAuth(app);
 const storage = getStorage(app);
 
-export { db, auth, storage, app };
+// Demo mode: fake auth + in-memory Firestore + stubbed /api/* (see DEMO_SPEC.md).
+import { IS_DEMO, DEMO_USER, exitDemo } from './demo/demo';
+import { installDemoApi } from './demo/demoApi';
+
+const demoAuth = {
+  currentUser: DEMO_USER,
+  signOut: async () => exitDemo(),
+  onIdTokenChanged: (cb) => {
+    cb(DEMO_USER);
+    return () => {};
+  },
+};
+if (IS_DEMO) installDemoApi();
+
+export { db, storage, app };
+export const auth = IS_DEMO ? demoAuth : realAuth;

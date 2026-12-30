@@ -1,0 +1,40 @@
+name: Demo Snapshot
+
+# Daily heartbeat: copy the live demo project into frontend/src/demo/snapshot.json.
+# CI then rebuilds + deploys it on the push.
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        id: auth
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Refresh snapshot.json
+        env:
+          FIREBASE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python scripts/demo_snapshot.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet frontend/src/demo/snapshot.json; then
+            echo "snapshot unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add frontend/src/demo/snapshot.json
+          git commit -m "chore: demo snapshot $(date -u +%Y-%m-%d)"
+          git push

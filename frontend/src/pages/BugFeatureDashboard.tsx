@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../firebase';
-import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from '../firestore';
 import { MessageSquare, AlertCircle, Sparkles, CheckCircle2, Clock, Trash2, ArrowLeft, Loader2, User, Mail, ExternalLink } from 'lucide-react';
 
 const ADMIN_UIDS = ['rezAaItMpOaLDRvnMkfX60Rrqoh1', 'k4B9sTKY2FdrdlG3BdP4RhPt4g32'];

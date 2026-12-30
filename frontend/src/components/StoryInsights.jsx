@@ -35,7 +35,7 @@ const StoryInsights = ({
   );
 
   return (
-    <div className={`bg-[#050505] border-l border-white/5 transition-all duration-500 flex flex-col h-full shadow-2xl z-40 font-sans relative ${isOpen ? 'w-[400px]' : 'w-14'}`}>
+    <div data-demo="insights" className={`bg-[#050505] border-l border-white/5 transition-all duration-500 flex flex-col h-full shadow-2xl z-40 font-sans relative ${isOpen ? 'w-[400px]' : 'w-14'}`}>
       
       {/* Minimalist Toggle */}
       <button

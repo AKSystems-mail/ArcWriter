@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { db, auth } from '../firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { auth, db } from '../firebase';
+import { IS_DEMO } from '../demo/demo';
+import { doc, onSnapshot } from '../firestore';
 import PricingModal from './PricingModal';
 import { User, Zap, Sparkles, RefreshCw, Check, UserCircle } from 'lucide-react';
 
@@ -100,7 +101,7 @@ const CharacterProfile: React.FC<CharacterProfileProps> = ({ universeId, project
 
     const userCredits = userProfile?.studio_credits || 0;
     const isSubscribed = userProfile?.subscription_status === 'active';
-    const canGenerateVisualConcepts = isSubscribed || userCredits >= CHARACTER_CONCEPTS_COST;
+    const canGenerateVisualConcepts = !IS_DEMO && (isSubscribed || userCredits >= CHARACTER_CONCEPTS_COST);
 
     const handleGenerateVisuals = async () => {
         if (!canGenerateVisualConcepts) {
@@ -303,7 +304,7 @@ const CharacterProfile: React.FC<CharacterProfileProps> = ({ universeId, project
                             
                             <div className="flex justify-between items-center px-2">
                                 <span className="text-[10px] font-black text-white/40 uppercase tracking-widest italic">
-                                    {isSubscribed ? "Studio Tier: Unlimited Renders" : `Operation Cost: ${CHARACTER_CONCEPTS_COST} Credits`}
+                                    {IS_DEMO ? "Asset generation available only for active accounts" : isSubscribed ? "Studio Tier: Unlimited Renders" : `Operation Cost: ${CHARACTER_CONCEPTS_COST} Credits`}
                                 </span>
                             </div>
                         </div>

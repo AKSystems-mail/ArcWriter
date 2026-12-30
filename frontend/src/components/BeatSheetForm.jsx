@@ -176,7 +176,7 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
   const readiness = calculateReadiness();
 
   return (
-    <div className="bg-[#080808] p-10 md:p-16 rounded-sm border border-white/5 shadow-2xl relative overflow-hidden">
+    <div data-demo="beat-sheet" className="bg-[#080808] p-10 md:p-16 rounded-sm border border-white/5 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 p-12 opacity-[0.03]">
             <Target className="w-64 h-64 text-white" />
         </div>

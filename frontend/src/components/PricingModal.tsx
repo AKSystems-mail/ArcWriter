@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { auth, db } from '../firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from '../firestore';
 import { CreditCard, Zap, Sparkles, Film, Target, ArrowRight, Loader2 } from 'lucide-react';
 import { apiClient } from '../api/client';
 

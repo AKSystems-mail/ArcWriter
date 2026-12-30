@@ -5,7 +5,7 @@ import {
     Shield, Sparkles, Wand2, ArrowLeft, Crown 
 } from 'lucide-react';
 import { auth, db } from '../firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from '../firestore';
 import { apiClient } from '../api/client';
 
 const ManuscriptUpload = () => {
