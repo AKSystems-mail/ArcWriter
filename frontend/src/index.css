@@ -25,8 +25,12 @@ body {
   margin: 0;
   background-color: #050505;
   color: white;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
+
+/* Horizontal strips on phones (toolbar, tabs): scrollable, scrollbar hidden. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Screenplay Editor Styles (Professional Standard) */
 .script-page {
@@ -91,6 +95,37 @@ textarea.script-block:focus {
   width: 2.5in !important;      /* 3.1in from page edge, 2.5in wide (25 chars) */
   margin-left: 1.6in !important;
   margin-bottom: 0 !important;
+}
+
+/* Phone: reflow the 8.5in sheet into a full-width column with proportional indents.
+   It still reads as a screenplay (Courier, cue/dialogue boxes) without an 816px page
+   inside a 390px viewport. Desktop keeps the exact paper geometry above. */
+@media screen and (max-width: 767px) {
+  .script-page {
+    width: 100%;
+    min-height: 0;
+    flex-shrink: 0; /* the scroll column is a flex box: without this the sheet shrinks to viewport height and blocks overflow onto the black gap */
+    padding: 1rem 0.875rem;
+    margin: 0 0 1.25rem;
+    box-shadow: none;
+  }
+  .script-page .character {
+    width: 60% !important;
+    margin-left: 40% !important;
+  }
+  .script-page .dialogue {
+    width: calc(100% - 14%) !important;
+    margin-left: 7% !important;
+  }
+  .script-page .parenthetical {
+    width: 55% !important;
+    margin-left: 25% !important;
+  }
+  .script-page .script-more {
+    width: auto !important;
+    margin-left: 0 !important;
+    text-align: right;
+  }
 }
 
 /* Synthetic lines printed by the page splitter: the repeated "(CONT'D)" cue and "(MORE)".

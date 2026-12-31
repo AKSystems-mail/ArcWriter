@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface MobilePitchDeckProps {
+    projectId?: string;
     projectTitle?: string;
     tagline?: string;
     synopsis?: string;
@@ -11,6 +13,7 @@ interface MobilePitchDeckProps {
 }
 
 const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
+    projectId,
     projectTitle = 'ArcWriter',
     tagline = 'A new beginning for humanity.',
     synopsis = 'Loading project details...',
@@ -18,6 +21,7 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
     teaserUrl = null,
     characters = [],
 }) => {
+    const navigate = useNavigate();
     const [currentSlide, setCurrentSlide] = useState(0);
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
@@ -73,7 +77,25 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 bg-obsidian-black overflow-hidden select-none">
+        <div className="fixed inset-0 bg-obsidian-black overflow-hidden select-none" style={{ top: 'var(--aw-top, 0px)' }}>
+            {/* Top bar: the deck is no longer a dead end on a phone */}
+            <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between p-4">
+                <button
+                    onClick={() => navigate('/dashboard')}
+                    className="px-3 py-2 rounded-sm border border-white/15 bg-black/60 backdrop-blur text-[9px] font-black uppercase tracking-[0.2em] text-white/70 hover:text-arc-teal hover:border-arc-teal/40"
+                >
+                    ← Dashboard
+                </button>
+                {projectId && (
+                    <button
+                        onClick={() => navigate(`/project/${projectId}/editor`, { state: { project_id: projectId } })}
+                        className="px-3 py-2 rounded-sm bg-white text-black text-[9px] font-black uppercase tracking-[0.2em] hover:bg-arc-teal hover:text-white"
+                    >
+                        Script →
+                    </button>
+                )}
+            </div>
+
             {/* Slide Container */}
             <div
                 ref={containerRef}
@@ -88,7 +110,7 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
                     style={{ transform: `translateX(-${currentSlide * 100}%)` }}
                 >
                     {/* Slide 1: Poster */}
-                    <div className="min-w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black">
+                    <div className="min-w-full h-full flex flex-col items-center justify-center px-6 pt-16 pb-24 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black">
                         <div className="w-full max-w-sm animate-fade-in">
                             <div className="relative group rounded-none overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-gray-800">
                                 <img
@@ -98,7 +120,7 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-obsidian-black via-transparent to-transparent opacity-60"></div>
                             </div>
-                            <h1 className="text-4xl font-black text-white text-center mt-8 tracking-tighter">
+                            <h1 className="text-3xl md:text-4xl font-black text-white text-center mt-5 md:mt-8 tracking-tighter">
                                 {projectTitle.toUpperCase()}
                             </h1>
                             <div className="h-1 w-12 bg-arc-orange mx-auto mt-4 rounded-full"></div>
@@ -106,16 +128,16 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
                     </div>
 
                     {/* Slide 2: Logline & Synopsis */}
-                    <div className="min-w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black">
+                    <div className="min-w-full h-full flex flex-col items-center justify-center px-6 pt-16 pb-24 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black">
                         <div className="w-full max-w-2xl animate-fade-in">
                             <h2 className="text-sm font-black text-arc-orange uppercase tracking-[0.3em] mb-4 text-center">
                                 The Story
                             </h2>
-                            <h3 className="text-2xl font-bold text-white mb-8 text-center leading-tight">
+                            <h3 className="text-xl md:text-2xl font-bold text-white mb-5 md:mb-8 text-center leading-tight">
                                 {tagline}
                             </h3>
-                            <div className="bg-gray-900/40 backdrop-blur-md rounded-3xl p-8 border border-white/5 shadow-2xl overflow-y-auto max-h-[50vh]">
-                                <p className="text-lg text-gray-300 leading-relaxed font-light italic text-center">
+                            <div className="bg-gray-900/40 backdrop-blur-md rounded-3xl p-5 md:p-8 border border-white/5 shadow-2xl overflow-y-auto max-h-[38vh] md:max-h-[50vh]">
+                                <p className="text-base md:text-lg text-gray-300 leading-relaxed font-light italic text-center">
                                     {cleanSynopsis(synopsis)}
                                 </p>
                             </div>
@@ -123,7 +145,7 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
                     </div>
 
                     {/* Slide 3: Teaser */}
-                    <div className="min-w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black">
+                    <div className="min-w-full h-full flex flex-col items-center justify-center px-6 pt-16 pb-24 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black">
                         <div className="w-full max-w-2xl animate-fade-in">
                             <h2 className="text-sm font-black text-arc-teal uppercase tracking-[0.3em] mb-8 text-center">
                                 Motion Teaser
@@ -138,7 +160,7 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
                                     />
                                 </div>
                             ) : (
-                                <div className="bg-gray-900/40 backdrop-blur-md rounded-3xl p-16 border border-gray-800 flex flex-col items-center justify-center min-h-[400px]">
+                                <div className="bg-gray-900/40 backdrop-blur-md rounded-3xl p-10 md:p-16 border border-gray-800 flex flex-col items-center justify-center min-h-[240px] md:min-h-[400px]">
                                     <div className="w-20 h-20 bg-gray-800 rounded-full flex items-center justify-center mb-6">
                                         <span className="text-gray-600 text-3xl">▷</span>
                                     </div>
@@ -154,12 +176,12 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
                     </div>
 
                     {/* Slide 4: Character Gallery */}
-                    <div className="min-w-full h-full flex flex-col items-center justify-start p-8 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black overflow-y-auto pt-20">
+                    <div className="min-w-full h-full flex flex-col items-center justify-start px-6 pt-20 pb-24 bg-gradient-to-b from-obsidian-black via-gray-900 to-obsidian-black overflow-y-auto">
                         <div className="w-full max-w-2xl animate-fade-in">
                             <h2 className="text-sm font-black text-arc-orange uppercase tracking-[0.3em] mb-12 text-center">
                                 Principal Cast
                             </h2>
-                            <div className="grid grid-cols-1 gap-12 px-4 pb-32">
+                            <div className="grid grid-cols-1 gap-8 md:gap-12 px-2 md:px-4 pb-8">
                                 {characters && characters.length > 0 ? (
                                     characters.map((char, idx) => (
                                         <div key={idx} className="relative group rounded-none overflow-hidden border border-white/5 shadow-2xl bg-black">
@@ -183,19 +205,37 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
                 </div>
             </div>
 
-            {/* Slide Indicators */}
-            <div className="absolute bottom-12 left-0 right-0 flex justify-center gap-4 z-10">
-                {slides.map((slide, index) => (
-                    <button
-                        key={slide.id}
-                        onClick={() => setCurrentSlide(index)}
-                        className={`transition-all duration-500 ${currentSlide === index
-                            ? 'bg-arc-teal w-12 h-1.5'
-                            : 'bg-gray-800 w-3 h-1.5'
-                            } rounded-full`}
-                        aria-label={`Go to ${slide.title} slide`}
-                    />
-                ))}
+            {/* Prev / dots / Next - touch swipe is not available on every device */}
+            <div className="absolute bottom-8 left-0 right-0 z-30 flex items-center justify-center gap-5 pb-[env(safe-area-inset-bottom)]">
+                <button
+                    onClick={() => setCurrentSlide(Math.max(0, currentSlide - 1))}
+                    disabled={currentSlide === 0}
+                    aria-label="Previous slide"
+                    className="w-9 h-9 rounded-full bg-black/60 border border-white/15 flex items-center justify-center text-white/70 hover:text-arc-teal disabled:opacity-25"
+                >
+                    <ChevronLeft className="w-5 h-5" />
+                </button>
+                <div className="flex items-center gap-3">
+                    {slides.map((slide, index) => (
+                        <button
+                            key={slide.id}
+                            onClick={() => setCurrentSlide(index)}
+                            className={`transition-all duration-500 ${currentSlide === index
+                                ? 'bg-arc-teal w-12 h-1.5'
+                                : 'bg-gray-800 w-3 h-1.5'
+                                } rounded-full`}
+                            aria-label={`Go to ${slide.title} slide`}
+                        />
+                    ))}
+                </div>
+                <button
+                    onClick={() => setCurrentSlide(Math.min(slides.length - 1, currentSlide + 1))}
+                    disabled={currentSlide === slides.length - 1}
+                    aria-label="Next slide"
+                    className="w-9 h-9 rounded-full bg-black/60 border border-white/15 flex items-center justify-center text-white/70 hover:text-arc-teal disabled:opacity-25"
+                >
+                    <ChevronRight className="w-5 h-5" />
+                </button>
             </div>
 
             {/* Swipe Hint (only on first slide) */}

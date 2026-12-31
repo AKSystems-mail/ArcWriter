@@ -106,6 +106,7 @@ const Architect = () => {
         return (
             <div className="min-h-screen bg-black">
                 <MobilePitchDeck
+                    projectId={projectId}
                     projectTitle={projectData?.title || "Untitled Project"}
                     tagline={projectData?.logline || "A story worth telling"}
                     synopsis={projectData?.synopsis || projectData?.bible_content || "No synopsis found."}

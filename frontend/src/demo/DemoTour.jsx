@@ -6,20 +6,21 @@ import { SNAPSHOT } from './fixtures';
 import { TOUR_STEPS, UNIVERSE_ID, PROJECT_ID } from './tourSteps';
 
 const TOUR_KEY = 'aw_demo_tour_done';
-const BAR = 28; // banner height in px
+const BAR = 36; // banner height in px
 
 function Banner({ onReplay }) {
     const date = new Date(SNAPSHOT.snapshot_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-    const btn = 'uppercase tracking-[0.2em] text-[9px] font-black px-3 py-1 rounded-sm border border-white/20 hover:border-arc-teal hover:text-arc-teal transition-colors whitespace-nowrap';
+    const btn = 'uppercase tracking-[0.15em] md:tracking-[0.2em] text-[9px] font-black px-2.5 md:px-3 py-1.5 md:py-1 rounded-sm border border-white/20 hover:border-arc-teal hover:text-arc-teal transition-colors whitespace-nowrap';
     return (
         <div style={{ height: BAR }} className="aw-demo-banner fixed top-0 left-0 right-0 z-[10000] bg-[#0a0a0a] border-b border-white/10 flex items-center justify-between gap-4 px-4 text-white/70 whitespace-nowrap overflow-hidden">
-            <span className="text-[9px] font-black uppercase tracking-[0.3em] text-arc-teal truncate">
-                Demo · {SNAPSHOT.project.title} · snapshot updated {date} · edits are not saved
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] md:tracking-[0.3em] text-arc-teal truncate">
+                <span className="md:hidden">Demo · not saved</span>
+                <span className="hidden md:inline">Demo · {SNAPSHOT.project.title} · snapshot updated {date} · edits are not saved</span>
             </span>
-            <div className="flex items-center gap-2 shrink-0">
-                <button onClick={onReplay} className={btn}>Replay tour</button>
-                <button onClick={resetDemo} className={btn}>Reset demo</button>
-                <button onClick={exitDemo} className={btn}>Exit demo</button>
+            <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
+                <button onClick={onReplay} className={`${btn} hidden md:inline-block`}>Replay tour</button>
+                <button onClick={resetDemo} className={btn}>Reset<span className="hidden md:inline"> demo</span></button>
+                <button onClick={exitDemo} className={btn}>Exit<span className="hidden md:inline"> demo</span></button>
             </div>
         </div>
     );
@@ -107,18 +108,21 @@ export default function DemoTour() {
         if (!IS_DEMO) return;
         const style = document.createElement('style');
         style.textContent = `
-            body.aw-demo { padding-top: ${BAR}px; }
-            body.aw-demo .fixed.top-0:not(.aw-demo-banner) { top: ${BAR}px; }
-            body.aw-demo .h-screen { height: calc(100vh - ${BAR}px); }
+            body.aw-demo { --aw-top: ${BAR}px; padding-top: ${BAR}px; min-height: 0; }
+            body.aw-demo .min-h-screen { min-height: calc(100dvh - ${BAR}px); }
+            body.aw-demo .fixed.top-0:not(.aw-demo-banner) { top: ${BAR}px; max-height: calc(100dvh - ${BAR}px); }
+            body.aw-demo .h-screen { height: calc(100dvh - ${BAR}px); }
+            body.aw-demo [data-demo="editor"] { height: calc(100dvh - ${BAR}px); }
         `;
         document.head.appendChild(style);
         document.body.classList.add('aw-demo');
         return () => { style.remove(); document.body.classList.remove('aw-demo'); };
     }, []);
 
-    // First visit: start the tour.
+    // First visit: start the tour. Phones skip it - the spotlight steps target desktop-only panels.
     useEffect(() => {
         if (!IS_DEMO || localStorage.getItem(TOUR_KEY)) return;
+        if (window.innerWidth < 768) return;
         const t = setTimeout(() => setStep(0), 500);
         return () => clearTimeout(t);
     }, []);

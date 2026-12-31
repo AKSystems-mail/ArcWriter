@@ -35,12 +35,12 @@ const StoryInsights = ({
   );
 
   return (
-    <div data-demo="insights" className={`bg-[#050505] border-l border-white/5 transition-all duration-500 flex flex-col h-full shadow-2xl z-40 font-sans relative ${isOpen ? 'w-[400px]' : 'w-14'}`}>
+    <div data-demo="insights" className={`bg-[#050505] border-l border-white/5 transition-all duration-500 flex flex-col h-full shadow-2xl font-sans max-md:overscroll-contain ${isOpen ? 'relative w-[400px] z-40 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-[var(--aw-top,0px)] max-md:w-full max-md:h-auto max-md:z-[140]' : 'relative w-14 shrink-0 z-40'}`}>
       
       {/* Minimalist Toggle */}
       <button
           onClick={onToggle}
-          className="absolute -left-3 top-24 bg-black border border-white/10 rounded-full p-1.5 text-white/60 hover:text-arc-teal hover:border-arc-teal/30 z-50 transition-all shadow-2xl"
+          className="absolute left-2 md:-left-3 top-20 md:top-24 bg-black border border-white/10 rounded-full p-1.5 text-white/60 hover:text-arc-teal hover:border-arc-teal/30 z-50 transition-all shadow-2xl"
       >
           {isOpen ? <ChevronRight size={12} strokeWidth={3} /> : <ChevronLeft size={12} strokeWidth={3} />}
       </button>

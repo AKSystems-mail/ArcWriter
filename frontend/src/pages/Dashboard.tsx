@@ -154,29 +154,30 @@ const Dashboard: React.FC = () => {
                 type={feedbackType || 'bug'} 
             />
             {/* Top Navigation */}
-            <nav className="w-full z-[100] px-8 py-6 flex justify-between items-center bg-[#050505] border-b border-white/5">
-                <div className="flex items-center gap-6">
-                    <div className="flex items-center gap-4 group cursor-pointer" onClick={() => navigate('/')}>
-                        <img src="/ArcWriter_logo.png" alt="ArcWriter" className="h-8" />
-                        <div className="h-4 w-px bg-gray-800"></div>
-                        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/70 group-hover:text-arc-teal transition-colors">Architecture</span>
+            <nav className="w-full z-[100] px-4 md:px-8 py-3 md:py-6 flex justify-between items-center gap-2 bg-[#050505] border-b border-white/5">
+                <div className="flex items-center gap-2 md:gap-6">
+                    <div className="flex items-center gap-2 md:gap-4 group cursor-pointer shrink-0" onClick={() => navigate('/')}>
+                        <img src="/ArcWriter_logo.png" alt="ArcWriter" className="h-7 md:h-8" />
+                        <div className="hidden sm:block h-4 w-px bg-gray-800"></div>
+                        <span className="hidden sm:inline text-[10px] font-black uppercase tracking-[0.4em] text-white/70 group-hover:text-arc-teal transition-colors">Architecture</span>
                     </div>
-                    <div className="h-4 w-px bg-gray-800"></div>
+                    <div className="hidden sm:block h-4 w-px bg-gray-800"></div>
                     <button 
                         onClick={() => navigate('/tracker')}
-                        className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] text-white/60 hover:text-arc-teal transition-all group"
+                        aria-label="Pitch Tracker"
+                        className="flex items-center gap-2 p-1.5 -m-1.5 md:p-0 md:m-0 text-[9px] font-black uppercase tracking-[0.2em] text-white/60 hover:text-arc-teal transition-all group"
                     >
                         <Activity className="w-3.5 h-3.5 text-arc-teal group-hover:animate-pulse" />
-                        <span>Pitch Tracker</span>
+                        <span className="hidden sm:inline">Pitch Tracker</span>
                     </button>
                 </div>
                 
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-1.5 md:gap-6 shrink-0">
                     {/* ADMIN DASHBOARD (Founders only) */}
                     {auth.currentUser && ['rezAaItMpOaLDRvnMkfX60Rrqoh1', 'k4B9sTKY2FdrdlG3BdP4RhPt4g32'].includes(auth.currentUser.uid) && (
                         <button 
                             onClick={() => navigate('/bug-feature')}
-                            className="flex items-center gap-2 px-4 py-2 bg-arc-orange text-white rounded-sm transition-all hover:bg-white hover:text-black group mr-2"
+                            className="hidden md:flex items-center gap-2 px-4 py-2 bg-arc-orange text-white rounded-sm transition-all hover:bg-white hover:text-black group mr-2"
                         >
                             <Target className="w-3 h-3 group-hover:rotate-90 transition-transform" />
                             <span className="text-[9px] font-black uppercase tracking-widest">Admin Console</span>
@@ -187,25 +188,26 @@ const Dashboard: React.FC = () => {
                     {(userProfile?.subscription_status === 'active' || userProfile?.plan === 'STUDIO_PASS') && (
                         <button 
                             onClick={() => setFeedbackType('feature')}
-                            className="flex items-center gap-2 px-4 py-2 bg-white text-black rounded-sm transition-all hover:bg-arc-teal hover:text-white group mr-2"
+                            title="VIP Support"
+                            className="flex items-center gap-2 px-2.5 md:px-4 py-2 bg-white text-black rounded-sm transition-all hover:bg-arc-teal hover:text-white group md:mr-2"
                         >
                             <Sparkles className="w-3 h-3 group-hover:animate-pulse" />
-                            <span className="text-[9px] font-black uppercase tracking-widest">VIP Support</span>
+                            <span className="hidden md:inline text-[9px] font-black uppercase tracking-widest">VIP Support</span>
                         </button>
                     )}
 
                     {!IS_DEMO && (
                     <button 
                         onClick={() => navigate('/billing')}
-                        className="flex items-center gap-2 px-4 py-2 hover:bg-arc-teal/10 rounded-full border border-arc-teal/20 transition-all text-arc-teal hover:text-white"
+                        className="hidden md:flex items-center gap-2 px-4 py-2 hover:bg-arc-teal/10 rounded-full border border-arc-teal/20 transition-all text-arc-teal hover:text-white"
                     >
                         <CreditCard className="w-3 h-3" />
                         <span className="text-[9px] font-black uppercase tracking-widest">Upgrade Plan</span>
                     </button>
                     )}
-                    <div className="flex items-center gap-2 px-4 py-2 bg-gray-900/50 rounded-full border border-white/5">
-                        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">{auth.currentUser?.displayName || 'Studio Member'}</span>
+                    <div className="flex items-center gap-2 px-2 md:px-4 py-2 bg-gray-900/50 rounded-full border border-white/5">
+                        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0"></div>
+                        <span className="hidden sm:inline max-w-[140px] truncate text-[9px] font-black uppercase tracking-widest text-gray-400">{auth.currentUser?.displayName || 'Studio Member'}</span>
                     </div>
                     <button onClick={() => auth.signOut()} className="p-2 hover:bg-red-500/10 rounded-full text-gray-500 hover:text-red-500 transition-all">
                         <LogOut className="w-4 h-4" />
@@ -213,14 +215,14 @@ const Dashboard: React.FC = () => {
                 </div>
             </nav>
 
-            <div className="max-w-7xl mx-auto p-8 md:p-12">
+            <div className="max-w-7xl w-full mx-auto p-4 md:p-12">
                 <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-16 gap-6">
                     <div>
-                        <div className="flex items-center gap-3 mb-4">
-                            <span className="text-arc-teal text-[10px] font-black uppercase tracking-[0.5em] italic">Studio Archives | v2.5.4-REDR</span>
+                        <div className="flex items-center gap-3 mb-4 flex-wrap">
+                            <span className="text-arc-teal text-[9px] md:text-[10px] font-black uppercase tracking-[0.25em] md:tracking-[0.5em] italic">Studio Archives | v2.5.4-REDR</span>
                             <ContextualHelp sectionId="DASHBOARD" />
                         </div>
-                        <h1 className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[1.1] py-2">
+                        <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[1.1] py-2">
                             {view === 'active' ? <>Active <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-600 pr-4">Projects</span></> : <>Cutting <br /><span className="text-red-500">Room Floor</span></>}
                         </h1>
                     </div>
@@ -228,14 +230,14 @@ const Dashboard: React.FC = () => {
                     <div className="flex gap-4">
                         <button
                             onClick={() => setView(view === 'active' ? 'archived' : 'active')}
-                            className="bg-black border border-white/10 hover:border-white/20 text-gray-500 hover:text-white font-black text-[10px] uppercase tracking-widest py-4 px-8 rounded-sm transition-all"
+                            className="bg-black border border-white/10 hover:border-white/20 text-gray-500 hover:text-white font-black text-[10px] uppercase tracking-widest py-3 px-5 md:py-4 md:px-8 rounded-sm transition-all"
                         >
                             {view === 'active' ? "Archives" : "Studio"}
                         </button>
                         {view === 'active' && !IS_DEMO && (
                             <button
                                 onClick={() => navigate('/wizard')}
-                                className="group bg-white hover:bg-arc-teal text-black font-black py-4 px-10 rounded-sm flex items-center gap-3 transition-all transform active:scale-95 shadow-2xl shadow-white/5"
+                                className="group bg-white hover:bg-arc-teal text-black text-xs md:text-base whitespace-nowrap font-black py-3 px-5 md:py-4 md:px-10 rounded-sm flex items-center gap-3 transition-all transform active:scale-95 shadow-2xl shadow-white/5"
                             >
                                 <Plus className="w-5 h-5" />
                                 NEW PROJECT
@@ -253,7 +255,7 @@ const Dashboard: React.FC = () => {
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-12">
                         {filteredProjects.map((project, index) => (
                             <div
                                 key={project.id}
@@ -305,9 +307,9 @@ const Dashboard: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <div className="p-10 flex-1 flex flex-col">
-                                    <div className="flex justify-between items-start mb-4">
-                                        <h3 className="text-2xl font-black uppercase tracking-tight group-hover:text-arc-teal transition-colors line-clamp-1">
+                                <div className="p-5 md:p-10 flex-1 flex flex-col">
+                                    <div className="flex justify-between items-start gap-2 mb-4">
+                                        <h3 className="text-xl md:text-2xl font-black uppercase tracking-tight group-hover:text-arc-teal transition-colors line-clamp-2">
                                             {project.title}
                                         </h3>
                                         {view === 'active' && (
@@ -316,8 +318,8 @@ const Dashboard: React.FC = () => {
                                     </div>
                                     <p className="text-gray-500 text-sm mb-8 line-clamp-2 italic font-light leading-relaxed">{project.logline || "Asset DNA initializing..."}</p>
                                     
-                                    <div className="mt-auto pt-8 border-t border-white/5 flex justify-between items-center">
-                                        <div className="flex items-center gap-6">
+                                    <div className="mt-auto pt-6 md:pt-8 border-t border-white/5 flex flex-wrap gap-2 justify-between items-center">
+                                        <div className="flex items-center gap-4 md:gap-6">
                                             <div onClick={(e) => { e.stopPropagation(); handleProjectClick(project); }} className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] text-gray-500 hover:text-white cursor-pointer transition-colors">
                                                 <BookOpen className="w-3 h-3 text-arc-teal" />
                                                 <span>Editor</span>
@@ -346,7 +348,7 @@ const Dashboard: React.FC = () => {
             </div>
 
             {/* Subtle Footer for Bug Reports */}
-            <footer className="mt-auto py-12 px-12 border-t border-white/5 flex justify-between items-center bg-[#050505]">
+            <footer className="mt-auto py-6 px-4 md:py-12 md:px-12 border-t border-white/5 flex flex-wrap gap-3 justify-between items-center bg-[#050505]">
                 <div className="flex items-center gap-4 opacity-20">
                     <img src="/ArcWriter_logo.png" alt="ArcWriter" className="h-4 grayscale" />
                     <span className="text-[8px] font-black uppercase tracking-[0.4em]">v2.5.4 Production Studio</span>

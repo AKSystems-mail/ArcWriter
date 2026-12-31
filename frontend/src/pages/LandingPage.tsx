@@ -52,23 +52,23 @@ const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-black text-white selection:bg-arc-teal/30 selection:text-arc-teal">
       {/* Professional Navigation */}
-      <nav className="fixed top-0 w-full z-[100] px-8 py-6 flex justify-between items-center transition-all duration-500 bg-black/50 backdrop-blur-md border-b border-white/5">
+      <nav className="fixed top-0 w-full z-[100] px-4 md:px-8 py-3 md:py-6 flex justify-between items-center gap-2 transition-all duration-500 bg-black/50 backdrop-blur-md border-b border-white/5">
         <div
-          className="flex items-center gap-4 group cursor-pointer"
+          className="flex items-center gap-2 md:gap-4 group cursor-pointer shrink-0"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
           <img
             src="/ArcWriter_logo.png"
             alt="ArcWriter"
-            className="h-8 group-hover:scale-105 transition-transform"
+            className="h-7 md:h-8 group-hover:scale-105 transition-transform"
           />
-          <div className="h-4 w-px bg-gray-800"></div>
-          <span className="text-[10px] font-black tracking-[0.4em] uppercase text-gray-400 group-hover:text-arc-teal transition-colors">
+          <div className="hidden sm:block h-4 w-px bg-gray-800"></div>
+          <span className="hidden sm:inline text-[10px] font-black tracking-[0.4em] uppercase text-gray-400 group-hover:text-arc-teal transition-colors">
             Architecture
           </span>
         </div>
 
-        <div className="flex items-center gap-12">
+        <div className="flex items-center gap-2 md:gap-12 shrink-0">
           <div className="hidden md:flex gap-10 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
             <a href="#logic" className="hover:text-white transition-colors">
               The Insurance Policy
@@ -85,13 +85,13 @@ const LandingPage: React.FC = () => {
           </div>
           <a
             href="/demo"
-            className="px-8 py-2 rounded-sm border border-arc-teal text-arc-teal text-[10px] font-black uppercase tracking-widest hover:bg-arc-teal hover:text-white transition-all duration-300"
+            className="px-3 md:px-8 py-2 rounded-sm border border-arc-teal text-arc-teal text-[9px] md:text-[10px] font-black uppercase tracking-[0.15em] md:tracking-widest whitespace-nowrap hover:bg-arc-teal hover:text-white transition-all duration-300"
           >
             Try the Demo
           </a>
           <button
             onClick={() => navigate("/app")}
-            className="px-8 py-2 bg-white text-black rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-arc-teal hover:text-white transition-all duration-300 shadow-xl shadow-white/5"
+            className="px-3 md:px-8 py-2 bg-white text-black rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-[0.15em] md:tracking-widest whitespace-nowrap hover:bg-arc-teal hover:text-white transition-all duration-300 shadow-xl shadow-white/5"
           >
             {user ? "Enter Studio" : "Get Started"}
           </button>
@@ -99,13 +99,13 @@ const LandingPage: React.FC = () => {
       </nav>
 
       {/* Hero: The Showrunner */}
-      <section className="relative h-screen flex items-center justify-start px-8 md:px-24 overflow-hidden pt-20">
+      <section className="relative min-h-[100dvh] md:h-screen flex items-center justify-start px-5 md:px-24 overflow-hidden pt-24 md:pt-20">
         {/* Atmospheric Background */}
         <div className="absolute top-1/4 -left-20 w-[800px] h-[800px] bg-arc-teal/5 rounded-full blur-[150px] pointer-events-none animate-pulse"></div>
         <div className="absolute -bottom-40 -right-20 w-[600px] h-[600px] bg-arc-orange/5 rounded-full blur-[120px] pointer-events-none"></div>
 
-        <div className="relative z-20 max-w-6xl w-full pr-8 md:pr-12">
-          <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 mb-12 animate-fade-in relative group/help">
+        <div className="relative z-20 max-w-6xl w-full pr-2 md:pr-12">
+          <div className="inline-flex items-center gap-2 md:gap-3 px-3 md:px-4 py-1.5 rounded-full border border-white/10 bg-white/5 mb-6 md:mb-12 animate-fade-in relative group/help">
             <div className="w-1.5 h-1.5 rounded-full bg-arc-teal"></div>
             <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">
               Professional Studio Access
@@ -116,7 +116,7 @@ const LandingPage: React.FC = () => {
             />
           </div>
 
-          <h1 className="text-5xl md:text-8xl font-black mb-12 tracking-tight leading-[0.8] animate-fade-in uppercase pb-4">
+          <h1 className="text-[2.6rem] leading-[0.95] sm:text-5xl md:text-8xl font-black mb-8 md:mb-12 tracking-tight md:leading-[0.8] animate-fade-in uppercase pb-4">
             Stop Pitching <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-600">
               A Script.
@@ -128,9 +128,9 @@ const LandingPage: React.FC = () => {
             </span>
           </h1>
 
-          <div className="flex flex-col md:flex-row items-start gap-12 animate-fade-in-delayed">
-            <div className="max-w-xl border-l-2 border-arc-teal/20 pl-8 py-2">
-              <p className="text-2xl text-gray-400 font-light leading-relaxed">
+          <div className="flex flex-col md:flex-row items-start gap-6 md:gap-12 animate-fade-in-delayed">
+            <div className="max-w-xl border-l-2 border-arc-teal/20 pl-4 md:pl-8 py-2">
+              <p className="text-lg md:text-2xl text-gray-400 font-light leading-relaxed">
                 Turn your text file into a studio-ready package in minutes. In a
                 stack of 500 PDFs, be the one that{" "}
                 <span className="text-white font-medium text-transparent bg-clip-text bg-gradient-to-r from-arc-teal to-white">
@@ -142,20 +142,20 @@ const LandingPage: React.FC = () => {
             <div className="flex flex-col gap-4">
               <button
                 onClick={() => navigate("/app")}
-                className="group relative px-16 py-8 bg-white text-black font-black text-xs uppercase tracking-[0.4em] rounded-sm transition-all hover:bg-arc-teal hover:text-white"
+                className="group relative px-6 py-4 md:px-16 md:py-8 bg-white text-black font-black text-xs uppercase tracking-[0.3em] md:tracking-[0.4em] rounded-sm transition-all hover:bg-arc-teal hover:text-white"
               >
                 {user ? "ENTER THE STUDIO" : "START YOUR PROJECT"}
-                <ArrowRight className="absolute right-6 opacity-0 group-hover:opacity-100 transition-all w-5 h-5 -translate-x-4 group-hover:translate-x-0" />
+                <ArrowRight className="hidden md:block absolute right-6 opacity-0 group-hover:opacity-100 transition-all w-5 h-5 -translate-x-4 group-hover:translate-x-0" />
               </button>
               <a
                 href="/demo"
-                className="px-8 py-3 text-center rounded-sm bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-xs uppercase tracking-[0.4em] shadow-[0_0_30px_rgba(34,211,238,0.35)] hover:shadow-[0_0_50px_rgba(34,211,238,0.65)] transition-all"
+                className="px-6 py-3 text-center rounded-sm bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-xs uppercase tracking-[0.3em] md:tracking-[0.4em] shadow-[0_0_30px_rgba(34,211,238,0.35)] hover:shadow-[0_0_50px_rgba(34,211,238,0.65)] transition-all"
               >
                 TRY THE DEMO
               </a>
               <button
                 onClick={() => navigate("/billing")}
-                className="px-16 py-8 bg-black border border-white/5 text-gray-500 font-black text-xs uppercase tracking-[0.4em] rounded-sm transition-all hover:bg-white/10 hover:text-white"
+                className="px-6 py-4 md:px-16 md:py-8 bg-black border border-white/5 text-gray-500 font-black text-xs uppercase tracking-[0.3em] md:tracking-[0.4em] rounded-sm transition-all hover:bg-white/10 hover:text-white"
               >
                 {user ? "VIEW PLANS" : "UPGRADE TO SHOWRUNNER"}
               </button>
@@ -382,7 +382,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Minimal Footer */}
-      <footer className="py-20 px-8 border-t border-white/5 bg-black flex flex-col md:flex-row justify-between items-center gap-10">
+      <footer className="py-12 px-5 md:py-20 md:px-8 border-t border-white/5 bg-black flex flex-col md:flex-row justify-between items-center gap-6 md:gap-10 text-center">
         <div className="flex items-center gap-4">
           <img
             src="/ArcWriter_logo.png"
@@ -394,7 +394,7 @@ const LandingPage: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex gap-12 text-[9px] font-bold uppercase tracking-[0.3em] text-gray-600">
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 md:gap-12 text-[9px] font-bold uppercase tracking-[0.2em] md:tracking-[0.3em] text-gray-600">
           <button
             onClick={handleDownloadManual}
             className="hover:text-arc-teal transition-colors"
