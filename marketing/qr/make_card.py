@@ -24,7 +24,7 @@ GREY = (142, 142, 142)
 GOLD = (214, 139, 67)     # logo warm accent
 BLACK = (8, 8, 8)
 
-URL = "https://arc-studio-box.web.app"
+URL = "https://arcwriter.us/demo"
 
 
 def f(path, size, wght=700):
@@ -45,7 +45,7 @@ def tracked(d, cx, y, text, font, fill, spacing):
         x += d.textlength(c, font=font) + spacing
 
 
-def build():
+def build(inverted=False):
     W = H = 1080
     os.makedirs(OUT, exist_ok=True)
     im = Image.new("RGB", (W, H), BG)
@@ -55,21 +55,22 @@ def build():
     d.text((W // 2, 56), "ArcWriter", font=f(ITALIC, 128, 500), fill=TEAL, anchor="ma")
     d.line((W // 2 - 220, 254, W // 2 + 220, 254), fill=GOLD, width=5)
 
-    # QR
+    # QR: box_size 10 == native 410 px for 33 modules, so the card pastes it 1:1
+    # (no resize = crisp module edges). Inverted = light modules on the card's own black.
+    paper = BG if inverted else (255, 255, 255)
+    ink = (255, 255, 255) if inverted else BLACK
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=10, border=4)
     qr.add_data(URL)
     qr.make(fit=True)
     png = qr.make_image(image_factory=StyledPilImage, module_drawer=RoundedModuleDrawer(),
-                        color_mask=SolidFillColorMask(back_color=(255, 255, 255),
-                                                      front_color=BLACK))
+                        color_mask=SolidFillColorMask(back_color=paper, front_color=ink))
     png.save(os.path.join(OUT, "_card-qr.png"))
-    src = Image.open(os.path.join(OUT, "_card-qr.png")).convert("RGB")
-    side = 436
-    src = src.resize((side, side), Image.Resampling.LANCZOS)
+    src = png.convert("RGB")
+    side = src.width
 
     box = 480
     bx, by = (W - box) // 2, 286
-    d.rounded_rectangle((bx, by, bx + box, by + box), radius=36, fill=(255, 255, 255))
+    d.rounded_rectangle((bx, by, bx + box, by + box), radius=36, fill=paper)
     im.paste(src, ((W - side) // 2, by + (box - side) // 2))
 
     # logo tile in the middle of the QR
@@ -84,19 +85,21 @@ def build():
     pad = tile + 28
     pm = Image.new("L", (pad, pad), 0)
     ImageDraw.Draw(pm).rounded_rectangle((0, 0, pad - 1, pad - 1), radius=30, fill=255)
-    im.paste(Image.new("RGB", (pad, pad), (255, 255, 255)), ((W - pad) // 2, by + (box - pad) // 2), pm)
+    im.paste(Image.new("RGB", (pad, pad), paper), ((W - pad) // 2, by + (box - pad) // 2), pm)
     im.paste(logo, ((W - tile) // 2, by + (box - tile) // 2), mask)
 
     # copy
     tracked(d, W // 2, 818, "STOP PITCHING A SCRIPT.", f(SANS, 32, 500), WHITE, 4)
     d.text((W // 2, 866), "Pitch a movie.", font=f(ITALIC, 66, 300), fill=TEAL, anchor="ma")
-    tracked(d, W // 2, 976, "SCAN TO OPEN  ·  ARC-STUDIO-BOX.WEB.APP", f(MONO, 27, 600), (176, 176, 176), 1.0)
+    tracked(d, W // 2, 976, "SCAN TO OPEN  ·  ARCWRITER.US/DEMO", f(MONO, 27, 600), (176, 176, 176), 1.0)
 
-    path = os.path.join(OUT, "card-arcwriter.png")
+    path = os.path.join(OUT, "card-arcwriter-inverted.png" if inverted else "card-arcwriter.png")
     im.save(path)
     return path
 
 
 if __name__ == "__main__":
-    p = build()
+    import sys
+    inverted = "--inverted" in sys.argv
+    p = build(inverted=inverted)
     print(p, Image.open(p).size)
