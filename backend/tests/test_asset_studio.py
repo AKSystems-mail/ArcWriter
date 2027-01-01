@@ -47,39 +47,32 @@ class TestAssetStudio(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "prepayment credits are depleted"):
             self.studio.generate_teaser("test prompt")
 
-    def test_generate_poster_calls_gemini_flash_image_with_correct_config(self):
-        mock_response = MagicMock()
-        mock_part = MagicMock()
-        mock_part.inline_data.data = b"test-image-data"
-        mock_response.candidates[0].content.parts = [mock_part]
-        self.studio.client.models.generate_content.return_value = mock_response
-        
-        result = self.studio.generate_poster("Test Title", "Sci-Fi", "Cinematic")
-        
-        # Verify generate_content call
-        args, kwargs = self.studio.client.models.generate_content.call_args
-        self.assertEqual(kwargs['model'], 'gemini-3.1-flash-image')
-        self.assertIn("Test Title", kwargs['contents'])
-        config = kwargs['config']
-        self.assertEqual(config.image_config.aspect_ratio, '3:4')
-        self.assertIsNotNone(result)
+    def test_generate_poster_calls_nano_banana_3(self):
+        mock_interaction = MagicMock()
+        mock_interaction.output_image.data = "dGVzdC1pbWFnZS1kYXRh"
+        self.studio.client.interactions.create.return_value = mock_interaction
 
-    def test_generate_character_anchor_calls_gemini_flash_image_with_correct_config(self):
-        mock_response = MagicMock()
-        mock_part = MagicMock()
-        mock_part.inline_data.data = b"test-image-data"
-        mock_response.candidates[0].content.parts = [mock_part]
-        self.studio.client.models.generate_content.return_value = mock_response
-        
+        result = self.studio.generate_poster("Test Title", "Sci-Fi", "Cinematic")
+
+        kwargs = self.studio.client.interactions.create.call_args.kwargs
+        self.assertEqual(kwargs["model"], "gemini-nano-banana-3")
+        self.assertIn("Test Title", kwargs["input"][0]["text"])
+        self.assertEqual(kwargs["response_format"], {"type": "image", "aspect_ratio": "3:4"})
+        self.assertEqual(result, "dGVzdC1pbWFnZS1kYXRh")
+
+    def test_generate_character_anchor_calls_nano_banana_3(self):
+        mock_interaction = MagicMock()
+        mock_interaction.output_image.data = "dGVzdC1pbWFnZS1kYXRh"
+        self.studio.client.interactions.create.return_value = mock_interaction
+
         result = self.studio.generate_character_anchor("A mysterious hero")
-        
-        # Verify generate_content call
-        args, kwargs = self.studio.client.models.generate_content.call_args
-        self.assertEqual(kwargs['model'], 'gemini-3.1-flash-image')
-        self.assertIn("A mysterious hero", kwargs['contents'])
-        config = kwargs['config']
-        self.assertEqual(config.image_config.aspect_ratio, '1:1')
-        self.assertGreater(len(result), 0)
+
+        kwargs = self.studio.client.interactions.create.call_args.kwargs
+        self.assertEqual(kwargs["model"], "gemini-nano-banana-3")
+        self.assertIn("A mysterious hero", kwargs["input"][0]["text"])
+        self.assertEqual(kwargs["response_format"], {"type": "image", "aspect_ratio": "1:1"})
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0], "dGVzdC1pbWFnZS1kYXRh")
 
     def test_get_operation_status_retrieves_video_uri(self):
         operation_id = "test-op-123"

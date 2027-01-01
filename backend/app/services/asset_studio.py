@@ -2,7 +2,6 @@ from typing import Optional, List, Dict, Any
 import io
 import uuid
 import time
-import base64
 import traceback
 import logging
 import os
@@ -11,6 +10,8 @@ from google import genai
 from google.genai import types
 
 logger = logging.getLogger(__name__)
+
+IMAGE_MODEL = "gemini-nano-banana-3"  # Nano Banana 3 (GA 2026-12-08); replaced gemini-3.1-flash-image (NB2)
 
 def check_and_clean_gemini_url():
     base_url = os.getenv("GOOGLE_GEMINI_BASE_URL")
@@ -52,6 +53,20 @@ class AssetStudio:
         except Exception as e:
             logger.error(f"AssetStudio: Failed to initialize Gemini Client: {e}")
 
+    def _generate_image(self, prompt: str, aspect_ratio: str) -> Optional[str]:
+        """Generate one image via Nano Banana 3 (Interactions API) and return its base64 data."""
+        try:
+            interaction = self.client.interactions.create(
+                model=IMAGE_MODEL,
+                input=[{"type": "text", "text": prompt}],
+                response_format={"type": "image", "aspect_ratio": aspect_ratio},
+            )
+            image = getattr(interaction, "output_image", None)
+            return getattr(image, "data", None) or None
+        except Exception as e:
+            logger.error(f"AssetStudio: Image generation failed: {e}")
+            return None
+
     def generate_poster(self, title: str, tagline: str, genre: str, style: str = "Cinematic", image_references: List[str] = None, characters: List[Dict] = None) -> Optional[str]:
         if not self.client:
             return None
@@ -73,29 +88,10 @@ class AssetStudio:
             "Strictly NO real actor likenesses. NO messy AI text (except the clear title if possible)."
         )
 
-        try:
-            # Gemini 3.1 Flash Image (Nano Banana 2) uses generate_content with
-            # image modality — NOT Imagen's generate_images (Imagen 4 shut down
-            # 2026-08-17). Aspect ratio via image_config.
-            response = self.client.models.generate_content(
-                model='gemini-3.1-flash-image',
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_modalities=['image'],
-                    image_config=types.ImageConfig(
-                        aspect_ratio='3:4',
-                    ),
-                ),
-            )
-
-            for part in response.candidates[0].content.parts:
-                if part.inline_data is not None:
-                    return base64.b64encode(part.inline_data.data).decode('utf-8')
-
-            return None
-        except Exception as e:
-            logger.error(f"AssetStudio: Error in generate_poster: {e}")
-            return None
+        poster = self._generate_image(prompt, "3:4")
+        if not poster:
+            logger.error("AssetStudio: Error in generate_poster")
+        return poster
 
     def generate_character_anchor(self, description: str, style: str = None) -> List[str]:
         if not self.client: 
@@ -112,23 +108,7 @@ class AssetStudio:
         from concurrent.futures import ThreadPoolExecutor
         
         def generate_single_variant(i):
-            try:
-                response = self.client.models.generate_content(
-                    model='gemini-3.1-flash-image',
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_modalities=['image'],
-                        image_config=types.ImageConfig(
-                            aspect_ratio='1:1',
-                        ),
-                    ),
-                )
-                for part in response.candidates[0].content.parts:
-                    if part.inline_data is not None:
-                        return base64.b64encode(part.inline_data.data).decode('utf-8')
-            except Exception as e:
-                logger.error(f"AssetStudio: Variant {i+1} failed: {e}")
-            return None
+            return self._generate_image(prompt, "1:1")
 
         with ThreadPoolExecutor(max_workers=2) as executor:
             results = list(executor.map(generate_single_variant, range(2)))
