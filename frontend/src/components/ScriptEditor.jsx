@@ -384,11 +384,6 @@ const ScriptEditor = ({ universeId, projectId }) => {
     el.setSelectionRange(pos, pos);
   }, [pages, caretTick]);
 
-  useEffect(() => {
-    window.addEventListener('resize', resizeAllBlocks);
-    return () => window.removeEventListener('resize', resizeAllBlocks);
-  }, [resizeAllBlocks]);
-
   // The webfont changes the glyph slack, so re-measure once fonts are in.
   useEffect(() => {
     document.fonts?.ready.then(() => {
