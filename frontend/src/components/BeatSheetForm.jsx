@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth } from '../firebase';
 import { Target, Save, RefreshCw, ChevronRight } from 'lucide-react';
 import ContextualHelp from './ContextualHelp';
+import { autoGrow } from '../utils/autoGrow';
 
 const SAVE_THE_CAT_BEATS = [
   { name: 'Opening Image', description: 'A visual that represents the struggle & tone of the story. A snapshot of the main character\'s problem before the adventure begins.' },
@@ -102,6 +103,8 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
   };
 
   const [beats, setBeats] = useState({});
+  const [loadTick, setLoadTick] = useState(0);
+  const gridRef = useRef(null);
 
   useEffect(() => {
     const currentBeats = getActiveFrameworkBeats();
@@ -109,6 +112,7 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
       ...acc,
       [beat.name]: getBeatValue(initialBeats, beat.name)
     }), {}));
+    setLoadTick(t => t + 1);
   }, [initialBeats, framework]);
 
   const [saving, setSaving] = useState(false);
@@ -117,6 +121,11 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
   const handleChange = (beatName, value) => {
     setBeats(prev => ({ ...prev, [beatName]: value }));
   };
+
+  // Grow the beat textareas once the saved beats arrive (they load async); onInput covers typing.
+  useEffect(() => {
+    gridRef.current?.querySelectorAll('textarea').forEach(autoGrow);
+  }, [loadTick]);
 
   const calculateReadiness = () => {
     const currentBeats = getActiveFrameworkBeats();
@@ -176,13 +185,13 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
   const readiness = calculateReadiness();
 
   return (
-    <div data-demo="beat-sheet" className="bg-[#080808] p-10 md:p-16 rounded-sm border border-white/5 shadow-2xl relative overflow-hidden">
+    <div data-demo="beat-sheet" className="bg-[#080808] p-5 md:p-16 rounded-sm border border-white/5 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 p-12 opacity-[0.03]">
             <Target className="w-64 h-64 text-white" />
         </div>
 
         <div className="relative z-10">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-16 border-b border-white/5 pb-12">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 md:gap-8 mb-8 md:mb-16 border-b border-white/5 pb-6 md:pb-12">
                 <div className="flex-1">
                     <div className="flex items-center gap-3 mb-4">
                         <span className="text-arc-orange text-[10px] font-black uppercase tracking-[0.5em] italic">Section 02: Narrative Logic</span>
@@ -192,7 +201,7 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
                         Structural <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-600">Blueprint</span>
                     </h2>
                     {format !== 'tv_series' && (
-                        <div className="relative w-64">
+                        <div className="relative w-full md:w-64">
                             <select 
                                 value={framework}
                                 onChange={(e) => setFramework(e.target.value)}
@@ -207,7 +216,7 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
                     )}
                 </div>
 
-                <div className="flex items-center gap-8 bg-black/50 p-6 border border-white/5 rounded-sm">
+                <div className="flex items-center gap-4 md:gap-8 bg-black/50 p-3 md:p-6 border border-white/5 rounded-sm">
                     <div className="text-right">
                         <p className="text-[9px] font-black text-white/60 uppercase tracking-[0.3em] mb-2">Pitch Readiness</p>
                         <p className="text-3xl font-black text-white tracking-tighter">{readiness}%</p>
@@ -239,7 +248,7 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-12 max-w-4xl">
+            <div ref={gridRef} className="grid grid-cols-1 gap-8 md:gap-12 max-w-4xl">
                 {getActiveFrameworkBeats().map((beat, idx) => (
                     <div key={beat.name} className="relative group">
                         <div className="flex items-center gap-4 mb-6">
@@ -250,7 +259,9 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
 
                         <div className="relative">
                             <textarea
-                                className="w-full bg-black border border-white/10 rounded-sm p-8 text-white font-courier text-lg focus:outline-none focus:border-arc-teal transition-all min-h-[180px] leading-relaxed placeholder:text-gray-900"
+                                ref={autoGrow}
+                                onInput={(e) => autoGrow(e.currentTarget)}
+                                className="w-full bg-black border border-white/10 rounded-sm p-4 md:p-8 text-white font-courier text-base md:text-lg focus:outline-none focus:border-arc-teal transition-all min-h-[130px] md:min-h-[180px] leading-relaxed placeholder:text-gray-900 resize-none overflow-hidden"
                                 placeholder={`DRAFTING: ${beat.name.toUpperCase()}...`}
                                 value={beats[beat.name] || ''}
                                 onChange={(e) => handleChange(beat.name, e.target.value)}
@@ -258,14 +269,14 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
                             <div className="absolute top-0 left-0 w-[1px] h-0 bg-arc-orange group-focus-within:h-full transition-all duration-500" />
                         </div>
 
-                        <p className="mt-4 text-[10px] text-white/60 font-bold uppercase tracking-widest pl-2">
+                        <p className="mt-4 text-[10px] text-white/60 font-bold uppercase tracking-wider md:tracking-widest pl-2 leading-relaxed">
                             {beat.description}
                         </p>
                     </div>
                 ))}
             </div>
 
-            <div className="mt-24 pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="mt-10 md:mt-24 pt-8 md:pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
                 <div className="flex items-center gap-4">
                     <div className={`w-2 h-2 rounded-full ${message.includes('ERROR') ? 'bg-red-500' : 'bg-arc-teal'} animate-pulse`} />
                     <span className="text-white/70 font-black uppercase tracking-[0.2em] text-[9px]">{message || 'SYSTEM READY'}</span>
@@ -274,7 +285,7 @@ const BeatSheetForm = ({ initialBeats, universeId, projectId, format = 'movie' }
                 <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="group relative bg-white hover:bg-arc-teal text-black hover:text-white px-16 py-6 rounded-sm font-black text-[10px] uppercase tracking-[0.4em] transition-all disabled:opacity-50 shadow-2xl flex items-center gap-4"
+                    className="group relative w-full md:w-auto justify-center bg-white hover:bg-arc-teal text-black hover:text-white px-8 md:px-16 py-4 md:py-6 rounded-sm font-black text-[10px] uppercase tracking-[0.4em] transition-all disabled:opacity-50 shadow-2xl flex items-center gap-4"
                 >
                     {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     {saving ? 'SYNCHRONIZING...' : 'COMMIT TO BIBLE'}

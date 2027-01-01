@@ -253,7 +253,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
     const isProjectComplete = projectData?.poster_url && (projectData?.source_material || projectData?.bible_content);
 
     return (
-        <section className="bg-[#080808] border border-white/5 rounded-sm p-10 md:p-16 relative overflow-hidden shadow-2xl">
+        <section className="bg-[#080808] border border-white/5 rounded-sm p-5 md:p-16 relative overflow-hidden shadow-2xl">
             <PricingModal 
                 isOpen={isPricingModalOpen} 
                 onClose={() => setIsPricingModalOpen(false)} 
@@ -278,7 +278,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
             </div>
 
             <div className="relative z-10">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-16 border-b border-white/5 pb-12">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 md:gap-8 mb-8 md:mb-16 border-b border-white/5 pb-6 md:pb-12">
                     <div>
                         <div className="flex items-center gap-3 mb-4">
                             <span className="text-arc-teal text-[10px] font-black uppercase tracking-[0.5em] italic">Department 04</span>
@@ -289,7 +289,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                         </h2>
                         <p className="text-white/70 mt-4 text-lg font-light italic">High-fidelity conceptual anchors for pitch-readiness.</p>
                     </div>
-                    <div className="flex flex-col items-end gap-4">
+                    <div className="flex flex-col items-start md:items-end gap-4">
                         {message && (
                             <div className="fixed bottom-6 right-6 z-[60] max-w-md bg-[#0b0b0b] border border-arc-teal/40 text-arc-teal px-6 py-3 rounded-sm text-xs font-semibold flex items-center gap-3 shadow-2xl">
                                 <Sparkles className="w-4 h-4" /> {message}
@@ -301,7 +301,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                                 <button onClick={() => setError('')} aria-label="Dismiss error" className="ml-2 text-arc-orange/70 hover:text-arc-orange font-black text-base leading-none">×</button>
                             </div>
                         )}
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-3 md:gap-4">
                             {/* Export Config Toggles */}
                             <div className="flex items-center gap-3 bg-white/5 px-4 py-2 rounded-sm border border-white/5 mr-2">
                                 <span className="text-[8px] font-black uppercase tracking-widest text-white/40 mr-2 border-r border-white/10 pr-3">Include:</span>
@@ -355,8 +355,8 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
 
                 {/* Character Selection Modal */}
                 {selectionVariants && (
-                    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-10 animate-fade-in">
-                        <div className="max-w-5xl w-full bg-[#080808] border border-white/10 rounded-sm p-12 shadow-2xl">
+                    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 md:p-10 animate-fade-in">
+                        <div className="max-w-5xl w-full bg-[#080808] border border-white/10 rounded-sm p-5 md:p-12 shadow-2xl">
                             <div className="flex justify-between items-center mb-10">
                                 <div>
                                     <span className="text-arc-teal text-[10px] font-black uppercase tracking-[0.5em] mb-2 block italic">Selection Required</span>
@@ -389,7 +389,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-16">
                     {/* Production Assets Section */}
                     <div className="lg:col-span-4 flex flex-col gap-12">
                         <div className="flex justify-between items-center">
@@ -487,7 +487,7 @@ const VisualsStudio = ({ projectData, universeId, projectId, onRefresh }) => {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             {projectData?.characters?.map((char, idx) => (
-                                <div key={idx} className="bg-black border border-white/5 rounded-sm p-8 flex flex-col gap-6 group hover:border-arc-teal/20 transition-all duration-500 shadow-xl relative overflow-hidden">
+                                <div key={idx} className="bg-black border border-white/5 rounded-sm p-4 md:p-8 flex flex-col gap-6 group hover:border-arc-teal/20 transition-all duration-500 shadow-xl relative overflow-hidden">
                                     <div className="absolute top-0 right-0 w-16 h-16 opacity-[0.02] -mr-4 -mt-4">
                                         <UserCircle className="w-full h-full text-white" />
                                     </div>

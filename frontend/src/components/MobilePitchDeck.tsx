@@ -10,6 +10,7 @@ interface MobilePitchDeckProps {
     posterUrl?: string;
     teaserUrl?: string | null;
     characters?: any[];
+    onClose?: () => void;
 }
 
 const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
@@ -20,6 +21,7 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
     posterUrl = 'https://via.placeholder.com/600x900?text=Movie+Poster',
     teaserUrl = null,
     characters = [],
+    onClose,
 }) => {
     const navigate = useNavigate();
     const [currentSlide, setCurrentSlide] = useState(0);
@@ -81,10 +83,10 @@ const MobilePitchDeck: React.FC<MobilePitchDeckProps> = ({
             {/* Top bar: the deck is no longer a dead end on a phone */}
             <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between p-4">
                 <button
-                    onClick={() => navigate('/dashboard')}
+                    onClick={() => (onClose ? onClose() : navigate('/dashboard'))}
                     className="px-3 py-2 rounded-sm border border-white/15 bg-black/60 backdrop-blur text-[9px] font-black uppercase tracking-[0.2em] text-white/70 hover:text-arc-teal hover:border-arc-teal/40"
                 >
-                    ← Dashboard
+                    {onClose ? '← Blueprint' : '← Dashboard'}
                 </button>
                 {projectId && (
                     <button

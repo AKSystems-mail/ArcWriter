@@ -68,14 +68,14 @@ const PitchTracker = ({ universeId, projectId, isSubscriber }) => {
 
     if (!isSubscriber) {
         return (
-            <div className="bg-[#080808] border border-white/5 rounded-sm p-16 text-center relative overflow-hidden shadow-2xl">
+            <div className="bg-[#080808] border border-white/5 rounded-sm p-6 md:p-16 text-center relative overflow-hidden shadow-2xl">
                 <div className="absolute inset-0 bg-gradient-to-b from-arc-teal/5 to-transparent pointer-events-none" />
                 <ShieldAlert className="w-16 h-16 text-arc-teal mx-auto mb-8 animate-pulse" />
-                <h2 className="text-3xl font-black text-white uppercase tracking-tighter italic mb-4">The Writer's Room Access Required</h2>
+                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter italic mb-4">The Writer's Room Access Required</h2>
                 <p className="max-w-xl mx-auto text-white/60 text-sm uppercase tracking-widest leading-relaxed mb-10">
                     Unlock professional-grade engagement tracking. See exactly who is reading your script, where they are, and how they engage with your cinematic assets.
                 </p>
-                <button className="bg-white text-black font-black px-12 py-5 rounded-sm text-[10px] uppercase tracking-[0.4em] hover:bg-arc-teal hover:text-white transition-all shadow-glow">
+                <button className="bg-white text-black font-black px-6 md:px-12 py-4 md:py-5 rounded-sm text-[10px] uppercase tracking-[0.2em] md:tracking-[0.4em] hover:bg-arc-teal hover:text-white transition-all shadow-glow">
                     Upgrade to Writer's Room
                 </button>
             </div>
@@ -99,7 +99,7 @@ const PitchTracker = ({ universeId, projectId, isSubscriber }) => {
                     { label: 'Industry Interest', value: shares.reduce((acc, s) => acc + (s.unique_devices?.length || 0), 0), icon: TrendingUp, color: 'text-arc-orange' },
                     { label: 'Script Completes', value: 'High', icon: FileText, color: 'text-arc-teal' }
                 ].map((stat, i) => (
-                    <div key={i} className="bg-[#080808] border border-white/5 p-8 rounded-sm shadow-xl">
+                    <div key={i} className="bg-[#080808] border border-white/5 p-4 md:p-8 rounded-sm shadow-xl">
                         <div className="flex justify-between items-start mb-4">
                             <stat.icon className={`w-5 h-5 ${stat.color}`} />
                             <span className="text-[8px] font-black uppercase tracking-[0.3em] text-white/40">{stat.label}</span>
@@ -111,7 +111,7 @@ const PitchTracker = ({ universeId, projectId, isSubscriber }) => {
 
             {/* 2. LINK MANAGEMENT TABLE */}
             <div className="bg-[#080808] border border-white/5 rounded-sm overflow-hidden shadow-2xl">
-                <div className="px-10 py-6 border-b border-white/5 flex justify-between items-center bg-black/50">
+                <div className="px-4 md:px-10 py-4 md:py-6 border-b border-white/5 flex justify-between items-center gap-2 bg-black/50">
                     <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/70 italic flex items-center gap-3">
                         <BarChart3 className="w-4 h-4 text-arc-teal" /> Pitch Link Inventory
                     </h3>

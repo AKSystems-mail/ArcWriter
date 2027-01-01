@@ -51,6 +51,7 @@ const ScriptEditor = ({ universeId, projectId }) => {
   const [sourceContent, setSourceContent] = useState('');
   const [isGeneratingScene, setIsGeneratingScene] = useState(false);
   const [isMagicMenuOpen, setIsMagicMenuOpen] = useState(false);
+  const [isFormatMenuOpen, setIsFormatMenuOpen] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
   // Textareas are keyed by page segment ("<blockId>:<part>"), not by block: a long Action or
@@ -382,6 +383,8 @@ const ScriptEditor = ({ universeId, projectId }) => {
     const pos = Math.min(pc.offset - target.from, el.value.length);
     if (document.activeElement !== el) el.focus();
     el.setSelectionRange(pos, pos);
+    // Keep the caret on screen: a new block can land below the fold on a phone.
+    el.scrollIntoView({ block: 'nearest' });
   }, [pages, caretTick]);
 
   // The webfont changes the glyph slack, so re-measure once fonts are in.
@@ -814,6 +817,10 @@ const ScriptEditor = ({ universeId, projectId }) => {
                   setFocusedBlockId(seg.id);
                   setShowAutocomplete(false);
                 }}
+                autoCapitalize={seg.type === 'Character' || seg.type === 'Scene Heading' || isActBreak ? 'characters' : 'sentences'}
+                autoCorrect={seg.type === 'Character' || seg.type === 'Scene Heading' ? 'off' : 'on'}
+                spellCheck={seg.type !== 'Character' && seg.type !== 'Scene Heading'}
+                enterKeyHint="next"
                 className={`${className} ${isActBreak ? 'text-center font-bold' : ''} ${seg.gap ? '' : 'script-nogap'} script-block resize-none overflow-hidden bg-transparent focus:outline-none focus:bg-arc-teal/[0.03] transition-colors`}
                 placeholder={!firstPart ? '' : seg.type === 'Scene Heading' ? 'INT. LOCATION - TIME' : isActBreak ? 'END OF ACT ONE' : ''}
               />
@@ -823,6 +830,7 @@ const ScriptEditor = ({ universeId, projectId }) => {
                   {autocompleteSuggestions.map((s, idx) => (
                     <button
                       key={s}
+                      onMouseDown={(e) => e.preventDefault()}
                       onClick={() => applyAutocomplete(s)}
                       onMouseEnter={() => setAutocompleteIndex(idx)}
                       className={`w-full text-left p-3 text-xs font-bold uppercase tracking-widest transition-colors ${idx === autocompleteIndex ? 'bg-arc-teal text-black' : 'text-white hover:bg-gray-800'}`}
@@ -855,6 +863,11 @@ const ScriptEditor = ({ universeId, projectId }) => {
       <div className="hidden md:flex h-full shrink-0">
         <SourceMaterialDrawer isOpen={isSourceDrawerOpen} onToggle={() => setIsSourceDrawerOpen(!isSourceDrawerOpen)} content={sourceContent} onInsert={handleInsertSourceMaterial} />
       </div>
+      {isSourceDrawerOpen && (
+        <div className="md:hidden fixed inset-x-0 bottom-0 top-[var(--aw-top,0px)] z-[160]">
+          <SourceMaterialDrawer isOpen onToggle={() => setIsSourceDrawerOpen(false)} content={sourceContent} onInsert={handleInsertSourceMaterial} />
+        </div>
+      )}
       
       <div className="flex-1 flex flex-col min-w-0 border-r border-white/5">
         <div className="h-14 md:h-16 bg-[#050505] border-b border-white/5 flex items-center justify-between gap-2 px-3 md:px-8 z-50 shadow-2xl">
@@ -883,6 +896,14 @@ const ScriptEditor = ({ universeId, projectId }) => {
 
                 <History className="w-3.5 h-3.5 group-hover:rotate-[-45deg] transition-transform" />
                 <span className="hidden sm:inline">Time Machine</span>
+              </button>
+              <div className="hidden sm:block md:hidden h-4 w-px bg-gray-800"></div>
+              <button
+                onClick={() => setIsSourceDrawerOpen(o => !o)}
+                aria-label="Source material"
+                className={`md:hidden flex items-center p-1.5 -m-1.5 transition-colors ${isSourceDrawerOpen ? 'text-arc-orange' : 'text-white hover:text-arc-orange'}`}
+              >
+                <FileText className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -913,10 +934,41 @@ const ScriptEditor = ({ universeId, projectId }) => {
         </div>
 
         <div className="h-16 md:h-24 pb-[env(safe-area-inset-bottom)] bg-[#050505] border-t border-white/5 flex items-center justify-between gap-2 px-3 md:px-10 z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
-          <div className="flex items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-1 md:py-0">
+          <div className="hidden md:flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-1 md:py-0">
             {FORMAT_OPTIONS.map(({ type, label, key }) => (
               <FormatButton key={type} label={label} shortcut={key} isActive={activeFormat === type} onClick={() => handleFormatChange(type)} />
             ))}
+          </div>
+
+          {/* Phone: one chip that opens the block-type picker above the bar (the strip needs a keyboard) */}
+          {isFormatMenuOpen && (
+            <div className="fixed inset-0 z-[105]" onPointerDown={(e) => { e.preventDefault(); setIsFormatMenuOpen(false); }} />
+          )}
+          <div className="relative md:hidden flex-1 min-w-0">
+            <button
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => setIsFormatMenuOpen(o => !o)}
+              aria-label="Block format"
+              aria-expanded={isFormatMenuOpen}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-arc-teal/40 bg-white/5 text-[9px] font-black uppercase tracking-[0.1em] text-white"
+            >
+              {FORMAT_OPTIONS.find(f => f.type === activeFormat)?.label || activeFormat}
+              <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isFormatMenuOpen ? '-rotate-90' : 'rotate-90'}`} />
+            </button>
+            {isFormatMenuOpen && (
+              <div className="absolute bottom-full left-0 mb-2 w-44 bg-gray-900 border border-arc-teal/40 rounded-sm shadow-2xl overflow-hidden z-[110]">
+                {FORMAT_OPTIONS.map(({ type, label }) => (
+                  <button
+                    key={type}
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={() => { handleFormatChange(type); setIsFormatMenuOpen(false); }}
+                    className={`w-full text-left px-4 py-3 text-[10px] font-black uppercase tracking-[0.2em] transition-colors ${activeFormat === type ? 'bg-arc-teal text-black' : 'text-white hover:bg-white/5'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="relative shrink-0">
@@ -926,6 +978,7 @@ const ScriptEditor = ({ universeId, projectId }) => {
                         setIsMagicMenuOpen(false);
                         setIsSuggestionModalOpen(false);
                     } else {
+                        setIsFormatMenuOpen(false);
                         setIsMagicMenuOpen(true);
                     }
                 }} 

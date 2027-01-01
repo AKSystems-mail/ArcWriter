@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, X } from 'lucide-react';
 
 interface SourceMaterialDrawerProps {
     isOpen: boolean;
@@ -16,30 +16,31 @@ const SourceMaterialDrawer: React.FC<SourceMaterialDrawerProps> = ({
 }) => {
     return (
         <div
-            className={`bg-[#050505] border-r border-white/5 transition-all duration-500 flex flex-col ${
-                isOpen ? 'w-[400px]' : 'w-14'
+            className={`bg-[#050505] border-r max-md:border-r-0 border-white/5 transition-all duration-500 flex flex-col ${
+                isOpen ? 'w-full md:w-[400px]' : 'w-14'
             } relative h-full z-50`}
         >
             {/* Minimalist Toggle */}
             <button
                 onClick={onToggle}
-                className="absolute -right-3 top-24 bg-black border border-white/10 rounded-full p-1.5 text-white/60 hover:text-arc-orange hover:border-arc-orange/30 z-[60] transition-all shadow-2xl"
+                className="hidden md:block absolute -right-3 top-24 bg-black border border-white/10 rounded-full p-1.5 text-white/60 hover:text-arc-orange hover:border-arc-orange/30 z-[60] transition-all shadow-2xl"
             >
                 {isOpen ? <ChevronLeft size={12} strokeWidth={3} /> : <ChevronRight size={12} strokeWidth={3} />}
             </button>
 
             {isOpen ? (
                 <>
-                    <div className="h-16 px-8 border-b border-white/5 flex items-center justify-between bg-black/50 backdrop-blur-sm">
+                    <div className="h-16 px-4 md:px-8 border-b border-white/5 flex items-center justify-between bg-black/50 backdrop-blur-sm">
                         <div className="flex items-center gap-4">
                             <FileText className="w-4 h-4 text-arc-orange opacity-50" />
                             <h2 className="font-black text-[10px] tracking-[0.4em] uppercase text-white/70">Reference</h2>
                         </div>
-                        <span className="text-[8px] font-black text-white/40 uppercase tracking-widest italic">Source Asset</span>
+                        <span className="hidden md:inline text-[8px] font-black text-white/40 uppercase tracking-widest italic">Source Asset</span>
+                        <button onClick={onToggle} aria-label="Close reference" className="md:hidden p-2 text-white/60 hover:text-white"><X size={16} /></button>
                     </div>
                     
                     <div 
-                        className="flex-1 overflow-y-auto p-10 text-white/70 text-sm whitespace-pre-wrap leading-loose font-medium italic custom-scrollbar selection:bg-arc-orange/20 selection:text-white"
+                        className="flex-1 overflow-y-auto p-5 md:p-10 text-white/70 text-sm whitespace-pre-wrap leading-loose font-medium italic custom-scrollbar selection:bg-arc-orange/20 selection:text-white"
                     >
                         {content ? (
                             <div className="animate-fade-in border-l border-white/5 pl-6">

@@ -3,7 +3,7 @@ import { History, RotateCcw, Clock, ShieldCheck, ChevronRight, X } from 'lucide-
 
 const HistorySidebar = ({ isOpen, onToggle, snapshots, onRestore, onSaveMilestone, isSaving }) => {
     return (
-        <div className={`fixed right-0 top-0 h-full bg-[#050505] border-l border-white/5 transition-all duration-500 z-[150] flex flex-col ${isOpen ? 'w-80' : 'w-0 overflow-hidden'}`}>
+        <div className={`fixed z-[150] flex flex-col bg-[#050505] border-white/5 transition-all duration-500 max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[80dvh] max-md:border-t md:right-0 md:top-0 md:h-full md:border-l ${isOpen ? 'md:w-80' : 'md:w-0 md:overflow-hidden max-md:hidden'}`}>
             <div className="p-8 border-b border-white/5 flex justify-between items-center shrink-0">
                 <div>
                     <span className="text-arc-teal text-[8px] font-black uppercase tracking-[0.4em] mb-1 block italic">Time Machine</span>

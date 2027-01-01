@@ -276,7 +276,7 @@ const StoryInsights = ({
           </div>
         </>
       ) : (
-        <div className="flex-1 flex flex-col items-center pt-32 gap-8 bg-black/20">
+        <div className="flex-1 flex flex-col items-center pt-44 gap-8 bg-black/20">
             <span
                 className="transform rotate-90 whitespace-nowrap text-white/70 text-[10px] font-black uppercase tracking-[0.5em] cursor-pointer hover:text-arc-teal transition-colors"
                 onClick={onToggle}
